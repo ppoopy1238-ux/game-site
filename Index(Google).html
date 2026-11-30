@@ -606,11 +606,11 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
   <div class="aiHeading"><div><div class="aiEyebrow"><span class="aiPulse"></span> SUBLEVEL INTELLIGENCE</div><h1 class="aiTitle">AI <span>Studio</span></h1><p class="aiSubtitle">Your private workspace for ideas, questions, and code.</p></div><div class="aiHeadingMark" aria-hidden="true">✳</div></div>
   <div class="aiStatusBar"><div class="aiStatusCopy"><span class="aiStatusDot"></span><div><strong>Assistant status</strong><p id="aiNote">Local AI loads automatically when you open this page.</p></div></div><div id="aiStatus" class="aiStatusText">Local AI will initialize when you open AI.</div></div>
   <div id="aiHardwareCard" class="aiHardwareCard"><div class="aiHardwareTop"><div><strong>⚙ Hardware-based model recommendation</strong><p id="aiHardwareSummary">Check this browser/device to suggest a model that should fit better.</p></div><button class="btn" id="aiHardwareScan" type="button">Scan device</button></div><div class="aiHardwareDetails" id="aiHardwareDetails">The scan uses browser-reported memory, CPU threads, and WebGPU capabilities. Exact RAM and dedicated GPU memory are not exposed reliably by browsers.</div><div class="aiHardwareChoice"><strong id="aiRecommendedName">Recommendation not checked yet</strong><span id="aiRecommendedReason"></span><button class="btn pri" id="aiUseRecommended" type="button" disabled>Use recommended model</button></div></div>
-  <div class="aiModelPicker sec" style="margin:0 0 16px;padding:14px 16px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><strong>Choose your AI model</strong><p class="hint" style="margin:3px 0 0">Pick any model manually. The hardware recommendation above is optional.</p></div><label for="aiModelSelect" style="min-width:min(360px,100%);flex:1;margin:0"><select id="aiModelSelect" style="width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--txt)"></select></label></div></div>
+
   <div id="aiWrap">
     <aside id="aiSide" aria-label="Saved chats"><div class="aiSideHead"><h3>YOUR CHATS</h3><span id="aiChatCount">0</span></div><div id="aiList"></div><p id="aiEmpty">Your conversations will appear here.</p><button class="btn aiDeleteAll" id="aiDelAll" style="margin-top:8px;width:100%">⌫ &nbsp; Delete all chats</button></aside>
     <div class="aiWorkspace">
-      <div class="aiWorkspaceTop"><div><strong>Conversation</strong><span> · </span><small>Private to this browser</small></div><button class="btn aiNewChat" id="aiClear">＋ New chat</button></div>
+      <div class="aiWorkspaceTop"><div class="aiConversationLabel"><strong>Conversation</strong><small>Private to this browser</small></div><div class="aiWorkspaceActions"><label class="aiModelMenu" for="aiModelSelect"><span>MODEL</span><select id="aiModelSelect" aria-label="Choose AI model"></select></label><button class="btn aiNewChat" id="aiClear">＋ New chat</button></div></div>
       <div id="aiLog" aria-live="polite"><div class="aiWelcome"><div class="aiWelcomeIcon">✳</div><h2>What can I help you with?</h2><p>Ask a question, explore an idea, or get help writing code.</p><div class="aiWelcomeTags"><span>Ask anything</span><span>Write code</span><span>Explore ideas</span></div></div></div>
       <div class="aiComposer"><div id="aiForm"><textarea id="aiIn" rows="2" placeholder="Message Sublevel AI…" aria-label="Message"></textarea><button class="btn pri" id="aiSend" aria-label="Send message">↑</button></div><p class="aiComposerHint">Enter to send <span>·</span> Shift + Enter for a new line <span>·</span> AI responses may not always be accurate</p></div>
     </div>
@@ -828,7 +828,29 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
       const d=w.document;
       d.open();
       d.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Sublevel</title>'+
-        '<style>html,body{margin:0;height:100%;overflow:hidden;background:#000}iframe{border:0;width:100%;height:100%}</style></head>'+
+        '<style>html,body{margin:0;height:100%;overflow:hidden;background:#000}iframe{border:0;width:100%;height:100%}
+/* AI tab polish: compact model popup and calmer layout */
+#v-ai{max-width:1160px}
+.aiHeading{margin-bottom:16px}
+.aiStatusBar{padding:10px 14px;margin-bottom:12px}
+.aiHardwareCard{padding:12px 14px;margin-bottom:12px}
+.aiHardwareDetails{font-size:10px}
+#aiWrap{margin-top:0}
+.aiWorkspaceTop{align-items:center;flex-wrap:wrap}
+.aiConversationLabel{display:flex;flex-direction:column;gap:2px}
+.aiConversationLabel small{font-size:11px;color:var(--mut)}
+.aiWorkspaceActions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.aiModelMenu{display:flex;align-items:center;gap:8px;padding:5px 8px 5px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);margin:0}
+.aiModelMenu span{font-size:9px;letter-spacing:.13em;font-weight:800;color:var(--mut)}
+.aiModelMenu select{max-width:min(260px,45vw);padding:5px 24px 5px 5px;border:0;background:transparent;color:var(--txt);font-size:12px;font-weight:600;cursor:pointer;outline:none}
+.aiModelMenu select option{background:var(--panel);color:var(--txt)}
+.aiNewChat{padding:8px 12px}
+#aiSide{min-height:360px;max-height:calc(100vh - 260px)}
+#aiLog{min-height:360px;max-height:calc(100vh - 350px)}
+.aiComposer{padding:10px 13px 8px}
+.aiComposerHint{font-size:10px}
+@media(max-width:620px){.aiHeadingMark{display:none}.aiWorkspaceActions{width:100%;justify-content:space-between}.aiModelMenu{flex:1;min-width:0}.aiModelMenu select{max-width:none;flex:1;min-width:0}#aiLog{min-height:300px;max-height:55vh}}
+</style></head>'+
         '<body><iframe src="'+url.replace(/"/g,"&quot;")+'" allow="fullscreen; gamepad; autoplay"></iframe></body></html>');
 
       d.close();
