@@ -537,6 +537,24 @@ body::before{background:linear-gradient(transparent 50%,rgba(0,0,0,.14) 50%);bac
 .pri:hover,#go:hover{box-shadow:0 12px 34px color-mix(in srgb,var(--a) 34%,transparent);transform:translateY(-1px)}
 .btn,.chip,.zone,.card,.nav,.wtab,.sw button{transition:background .16s,border-color .16s,color .16s,box-shadow .16s,transform .16s}
 .card:hover,.zone:hover,.sec:hover{box-shadow:0 0 24px color-mix(in srgb,var(--a) 7%,transparent)}
+
+/* Theme backgrounds and shared surfaces now follow selected theme */
+:root{--theme-glow:rgba(61,224,255,.18);--theme-glow2:rgba(111,123,255,.14);--grid:color-mix(in srgb,var(--line) 88%,transparent);--rail-bg:color-mix(in srgb,var(--panel) 94%,transparent);--surface-glass:color-mix(in srgb,var(--panel) 92%,transparent);--scan:rgba(0,0,0,.14)}
+[data-theme="cyan"]{--bg:#050a12;--panel:#0b1422;--panel2:#101c2f;--line:#1c2c45;--txt:#e4edf7;--mut:#8196b0;--a:#3de0ff;--a2:#6f7bff;--theme-glow:rgba(61,224,255,.18);--theme-glow2:rgba(111,123,255,.14)}
+[data-theme="violet"]{--bg:#080612;--panel:#110d20;--panel2:#191330;--line:#2c2150;--txt:#eee8ff;--mut:#a99bc4;--a:#b58cff;--a2:#ff5fd2;--theme-glow:rgba(181,140,255,.18);--theme-glow2:rgba(255,95,210,.13);--scan:rgba(0,0,0,.18)}
+[data-theme="amber"]{--bg:#0a0705;--panel:#16100a;--panel2:#20170e;--line:#3a2a18;--txt:#fff0df;--mut:#bba58b;--a:#ffb347;--a2:#ff6a3d;--theme-glow:rgba(255,179,71,.18);--theme-glow2:rgba(255,106,61,.13);--scan:rgba(0,0,0,.18)}
+[data-theme="green"]{--bg:#030a09;--panel:#08140f;--panel2:#0d1e17;--line:#17382b;--txt:#e2fff2;--mut:#88b9a3;--a:#4dffb0;--a2:#2bd1ff;--theme-glow:rgba(77,255,176,.16);--theme-glow2:rgba(43,209,255,.13);--scan:rgba(0,0,0,.16)}
+body{background-color:var(--bg)!important;background-image:radial-gradient(900px 500px at 78% -10%,var(--theme-glow),transparent),radial-gradient(700px 420px at 10% 110%,var(--theme-glow2),transparent),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px)!important;background-size:auto,auto,64px 64px,64px 64px!important;background-attachment:fixed!important;color:var(--txt)!important}
+body::before{background:linear-gradient(transparent 50%,var(--scan) 50%)!important;background-size:100% 4px!important}
+.rail,.aiWorkspaceTop,.pbar,#wtabs,.searchTabs,.aiStatusBar,.aiWorkspace,.aiModelDialog,.aiHardwareCard,.sec,.card,.zone,.entCard,.entDlg,.loginCard,.drop,.sw button,.btn,.chip,.wtab,#wplus,.searchTab,.entChip,.aiMsg,.aiChat.on,.nav.on,.set input,.set select,.sec input,.sec select,.pbar input,#aiIn,.aiModelPicker select{background-color:var(--panel)!important;color:var(--txt)!important;border-color:var(--line)!important}
+.rail{background:var(--rail-bg)!important}
+.aiWorkspaceTop,.pbar,#wtabs,.searchTabs,.drop,.sw button,.btn,.chip,.zone,.wtab,#wplus,.searchTab,.entChip,.set input,.set select,.sec input,.sec select,.pbar input,#aiIn,.aiModelPicker select{background-color:var(--panel2)!important}
+.nav:hover,.nav.on,.aiChat:hover,.aiChat.on,.card:hover,.zone:hover,.entCard:hover,.wtab.on,.searchTab:hover,.entChip:hover,.drop button:hover,.sw button.on{background-color:color-mix(in srgb,var(--a) 10%,var(--panel2))!important;color:var(--txt)!important}
+.aiMsg.u{background:color-mix(in srgb,var(--a) 10%,var(--panel2))!important;border-color:color-mix(in srgb,var(--a) 55%,var(--line))!important}.aiMsg.m{background:var(--panel)!important}
+#player,#web,#frame,#wframe,#wframes iframe,.entDlg iframe{background:var(--bg)!important}
+#loginGate{background-color:var(--bg)!important;background-image:radial-gradient(900px 500px at 78% -10%,var(--theme-glow),transparent),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px)!important}
+#sublevel-announcement{background:var(--panel2)!important;color:var(--txt)!important;border-color:var(--line)!important}
+#sublevel-maintenance-screen{background:color-mix(in srgb,var(--bg) 96%,transparent)!important;color:var(--txt)!important}#sublevel-maintenance-screen .sm-card{background:var(--panel)!important;border-color:var(--line)!important}#sublevel-maintenance-screen .sm-mark,#sublevel-maintenance-screen p{color:var(--mut)!important}#sublevel-maintenance-screen button{background:var(--panel2)!important;color:var(--a)!important;border-color:var(--line)!important}
 </style>
 <script>
 var store = window.store;
