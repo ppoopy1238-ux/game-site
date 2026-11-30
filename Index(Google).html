@@ -1281,7 +1281,7 @@ $("#aiProvider").value=provider();$("#localModel").value=model();$("#gkey").valu
 $("#aiProvider").onchange=e=>{store.set("aiProvider",e.target.value);note();if(provider()==="local"&&$("#v-ai").classList.contains("on"))ensureLocal().catch(()=>{})};
 $("#localModel").onchange=e=>{store.set("localModel",e.target.value);loaded=null;if(provider()==="local"&&$("#v-ai").classList.contains("on"))ensureLocal().catch(()=>{})};
 $("#gkey").onchange=e=>store.set("gkey",e.target.value.trim());$("#gmodel").onchange=e=>store.set("gmodel",e.target.value.trim());$("#gfallback").onchange=e=>store.set("gfallback",e.target.value.trim());
-document.querySelector('[data-v="ai"]').addEventListener("click",()=>{note();if(provider()==="local"&&!autoStarted){autoStarted=true;ensureLocal().catch(()=>{})}});
+document.querySelector('[data-v="ai"]').addEventListener("click",()=>{note();if(!hardwareRecommendation)scanHardware();if(provider()==="local"&&!autoStarted){autoStarted=true;ensureLocal().catch(()=>{})}});
 note();render();
 })();</script>
 
