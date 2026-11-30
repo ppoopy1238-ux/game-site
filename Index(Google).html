@@ -525,6 +525,18 @@ h2{letter-spacing:-.45px}
 .aiComposer{padding:10px 13px 8px}
 .aiComposerHint{font-size:10px}
 @media(max-width:620px){.aiHeadingMark{display:none}.aiWorkspaceActions{width:100%;justify-content:space-between}.aiModelMenu{flex:1;min-width:0}.aiModelMenu select{max-width:none;flex:1;min-width:0}#aiLog{min-height:300px;max-height:55vh}}
+
+/* Match the Google Apps Script launcher (Code.gs) visual theme */
+body{background-color:#050a12;background-image:radial-gradient(900px 500px at 78% -10%,rgba(61,224,255,.18),transparent),radial-gradient(700px 420px at 10% 110%,rgba(111,123,255,.14),transparent),linear-gradient(#1c2c45 1px,transparent 1px),linear-gradient(90deg,#1c2c45 1px,transparent 1px);background-size:auto,auto,64px 64px,64px 64px;background-attachment:fixed}
+body::before{background:linear-gradient(transparent 50%,rgba(0,0,0,.14) 50%);background-size:100% 4px;opacity:.4}
+[data-theme=cyan]{--bg:#050a12;--panel:#0b1422;--panel2:#101c2f;--line:#1c2c45;--txt:#e4edf7;--mut:#8196b0;--a:#3de0ff;--a2:#6f7bff}
+.brand span{color:var(--a);text-shadow:0 0 24px color-mix(in srgb,var(--a) 45%,transparent)}
+.nav.on{box-shadow:inset 0 0 18px color-mix(in srgb,var(--a) 7%,transparent)}
+.card,.zone,.sec,.aiStatusBar,.aiHardwareCard,#aiSide,.aiWorkspace,#aiLog,.aiModelDialog{box-shadow:0 12px 36px rgba(0,0,0,.16)}
+.pri,#go{background:linear-gradient(135deg,var(--a),var(--a2));color:#04101a;border-color:transparent;box-shadow:0 8px 26px color-mix(in srgb,var(--a) 22%,transparent)}
+.pri:hover,#go:hover{box-shadow:0 12px 34px color-mix(in srgb,var(--a) 34%,transparent);transform:translateY(-1px)}
+.btn,.chip,.zone,.card,.nav,.wtab,.sw button{transition:background .16s,border-color .16s,color .16s,box-shadow .16s,transform .16s}
+.card:hover,.zone:hover,.sec:hover{box-shadow:0 0 24px color-mix(in srgb,var(--a) 7%,transparent)}
 </style>
 <script>
 var store = window.store;
