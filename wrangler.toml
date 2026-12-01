@@ -1,0 +1,20 @@
+# Sublevel Worker deployment configuration.
+# BEFORE DEPLOYING: replace the D1 database_id placeholder with the ID of your existing sublevel-db.
+# Do not create a new D1 database; this must point to the existing database.
+
+name = "sublevel-proxy"
+main = "cloudflare/worker.js"
+compatibility_date = "2026-12-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "sublevel-db"
+database_id = "REPLACE_WITH_EXISTING_D1_DATABASE_ID"
+
+[[durable_objects.bindings]]
+name = "CHAT_ROOM"
+class_name = "SublevelChatRoom"
+
+[exports.SublevelChatRoom]
+type = "durable-object"
+storage = "sqlite"
