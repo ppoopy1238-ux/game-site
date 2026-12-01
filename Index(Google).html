@@ -661,7 +661,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
 
 <section class="view" id="v-chat">
   <div class="chatHead"><div><div class="aiEyebrow"><span class="aiPulse"></span> SUBLEVEL COMMUNITY</div><h1 class="chatTitle">Live <span>Chat</span></h1><p class="lead">A temporary room. Messages aren't saved and newcomers won't see earlier messages.</p></div><div class="chatOnline"><span class="chatDot"></span><b id="chatOnlineCount">0</b><small>online</small></div></div>
-  <div class="chatPanel"><div class="chatStatus" id="chatStatus">Connect to the live room by opening this tab.</div><div class="chatMessages" id="chatMessages" aria-live="polite"><div class="chatEmpty" id="chatEmpty">No messages yet. Say hello!</div></div><div class="chatComposer"><textarea id="chatInput" maxlength="500" rows="1" placeholder="Write a message… (Enter to send)" disabled></textarea><button class="btn pri" id="chatSend" disabled>Send</button></div><p class="chatFoot">Temporary live chat · No chat history · Be respectful</p></div>
+  <div class="chatPanel"><div class="chatStatus" id="chatStatus">Connect to the live room by opening this tab.</div><div class="chatMessages" id="chatMessages" aria-live="polite"><div class="chatEmpty" id="chatEmpty">No messages yet. Say hello!</div></div><div class="chatComposer"><textarea id="chatInput" maxlength="500" rows="1" placeholder="Open Live Chat to connect…" disabled></textarea><button class="btn pri" id="chatSend" disabled>Send</button></div><p class="chatFoot">Temporary live chat · No chat history · Be respectful</p></div>
 </section>
 <section class="view" id="v-ai">
   <div class="aiHeading"><div><div class="aiEyebrow"><span class="aiPulse"></span> SUBLEVEL INTELLIGENCE</div><h1 class="aiTitle">AI <span>Studio</span></h1><p class="aiSubtitle">Your private workspace for ideas, questions, and code.</p></div><div class="aiHeadingMark" aria-hidden="true">✳</div></div>
@@ -1559,6 +1559,120 @@ $("#adminNav").addEventListener("click",()=>refreshAdminDashboard());
 if(window.sublevelToken)initSublevelAdmin();
 </script>
 
+
+
+<script id="sublevel-live-chat">
+(() => {
+  const $ = id => document.getElementById(id);
+  const input = $("chatInput"), send = $("chatSend");
+  const status = $("chatStatus"), messages = $("chatMessages");
+  const count = $("chatOnlineCount");
+  if (!input || !send || !status || !messages) return;
+
+  let socket = null, connecting = false, reconnectTimer = null;
+  let username = "You", manuallyClosed = false;
+
+  function setStatus(message) { status.textContent = message; }
+  function addMessage(data) {
+    const empty = $("chatEmpty");
+    if (empty) empty.remove();
+    const bubble = document.createElement("div");
+    bubble.className = "chatBubble" + (data.username === username ? " mine" : "");
+    const head = document.createElement("div");
+    head.className = "chatBubbleHead";
+    const name = document.createElement("strong");
+    name.textContent = data.username || "Guest";
+    const time = document.createElement("time");
+    time.textContent = data.time ? new Date(data.time).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}) : "";
+    const body = document.createElement("div");
+    body.textContent = data.text || "";
+    head.append(name, time);
+    bubble.append(head, body);
+    messages.appendChild(bubble);
+    messages.scrollTop = messages.scrollHeight;
+  }
+  async function connect() {
+    if (connecting || (socket && (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING))) return;
+    if (!window.sublevelToken) {
+      input.disabled = true; send.disabled = true;
+      setStatus("Please sign in again to use Live Chat.");
+      return;
+    }
+    connecting = true; manuallyClosed = false;
+    input.disabled = true; send.disabled = true;
+    setStatus("Connecting to the live room…");
+    const base = (typeof window.workerBase === "function" ? window.workerBase() : "").replace(/^http/i, location.protocol === "https:" ? "wss" : "ws");
+    if (!base) { connecting = false; setStatus("The Sublevel Worker URL is not configured."); return; }
+    try {
+      const me = await fetch(window.workerBase() + "/auth/me", {
+        headers: { "Authorization": "Bearer " + window.sublevelToken },
+        cache: "no-store"
+      });
+      if (me.ok) {
+        const data = await me.json();
+        if (data.user && data.user.username) username = data.user.username;
+      }
+      const url = new URL(base + "/chat/connect");
+      url.searchParams.set("token", window.sublevelToken);
+      socket = new WebSocket(url.toString());
+      socket.addEventListener("open", () => {
+        connecting = false;
+        input.disabled = false; send.disabled = false;
+        input.placeholder = "Write a message… (Enter to send)";
+        setStatus("Connected. Messages are temporary and won't be saved.");
+        input.focus();
+      });
+      socket.addEventListener("message", event => {
+        let data; try { data = JSON.parse(event.data); } catch (_) { return; }
+        if (data.type === "ready") setStatus(data.message || "Connected to the live room.");
+        if (data.type === "presence" && Array.isArray(data.users)) count.textContent = String(data.users.length);
+        if (data.type === "message") addMessage(data);
+      });
+      socket.addEventListener("error", () => {
+        setStatus("Couldn't connect to Live Chat. Check the Worker and CHAT_ROOM setup.");
+      });
+      socket.addEventListener("close", () => {
+        connecting = false; input.disabled = true; send.disabled = true;
+        input.placeholder = "Chat disconnected. Reopen Live Chat to reconnect.";
+        if (!manuallyClosed) setStatus("Disconnected from Live Chat. Reopen the tab to reconnect.");
+        count.textContent = "0";
+      });
+    } catch (error) {
+      connecting = false;
+      setStatus("Chat connection failed: " + (error.message || "Unknown error"));
+    }
+  }
+  function submit() {
+    const text = input.value.trim();
+    if (!text) return;
+    if (!socket || socket.readyState !== WebSocket.OPEN) {
+      setStatus("Not connected yet. Please wait or reopen Live Chat.");
+      return;
+    }
+    socket.send(JSON.stringify({type:"message", text}));
+    input.value = "";
+    input.style.height = "";
+    input.focus();
+  }
+  send.addEventListener("click", submit);
+  input.addEventListener("keydown", event => {
+    if (event.key === "Enter" && !event.shiftKey) {
+      event.preventDefault(); submit();
+    }
+  });
+  input.addEventListener("input", () => {
+    input.style.height = "auto";
+    input.style.height = Math.min(input.scrollHeight, 140) + "px";
+  });
+  document.querySelectorAll('.nav[data-v="chat"]').forEach(button => button.addEventListener("click", connect));
+  window.addEventListener("beforeunload", () => {
+    manuallyClosed = true;
+    if (socket) socket.close();
+    if (reconnectTimer) clearTimeout(reconnectTimer);
+  });
+  if (document.querySelector("#v-chat")?.classList.contains("on")) connect();
+})();
+</script>
 
 <script id="sublevel-maintenance-gate">
 var store = window.store;
