@@ -556,7 +556,7 @@ body::before{background:linear-gradient(transparent 50%,var(--scan) 50%)!importa
 #sublevel-announcement{background:var(--panel2)!important;color:var(--txt)!important;border-color:var(--line)!important}
 #sublevel-maintenance-screen{background:color-mix(in srgb,var(--bg) 96%,transparent)!important;color:var(--txt)!important}#sublevel-maintenance-screen .sm-card{background:var(--panel)!important;border-color:var(--line)!important}#sublevel-maintenance-screen .sm-mark,#sublevel-maintenance-screen p{color:var(--mut)!important}#sublevel-maintenance-screen button{background:var(--panel2)!important;color:var(--a)!important;border-color:var(--line)!important}
 /* Temporary live chat */
-.chatHead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:8px 0 20px}.chatTitle{font-size:clamp(38px,5vw,58px);line-height:1;margin:10px 0 8px;letter-spacing:-1.5px}.chatTitle span{color:var(--a)}.chatOnline{display:flex;align-items:center;gap:7px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);white-space:nowrap}.chatOnline small{color:var(--mut)}.chatDot{width:8px;height:8px;border-radius:50%;background:#4dffb0;box-shadow:0 0 10px #4dffb0}.chatPanel{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}.chatStatus{padding:10px 14px;border-bottom:1px solid var(--line);font-size:12px;color:var(--mut)}.chatMessages{height:min(58vh,600px);min-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:16px}.chatEmpty{text-align:center;color:var(--mut);padding:28px}.chatBubble{max-width:85%;align-self:flex-start;padding:10px 13px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);overflow-wrap:anywhere;white-space:pre-wrap}.chatBubble.mine{align-self:flex-end;border-color:var(--a)}.chatBubbleHead{display:flex;gap:8px;align-items:baseline;margin-bottom:3px;font-size:12px}.chatBubbleHead strong{color:var(--a)}.chatBubbleHead time{color:var(--mut);font-size:10px}.chatComposer{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:var(--panel2)}.chatComposer textarea{flex:1;min-width:0;resize:none;max-height:140px;padding:11px 13px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--txt)}.chatFoot{margin:0;padding:0 14px 12px;color:var(--mut);font-size:11px;background:var(--panel2)}@media(max-width:600px){.chatHead{flex-direction:column}.chatComposer{padding:8px}.chatComposer button{padding:9px 12px}}
+.chatHead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:8px 0 20px}.chatTitle{font-size:clamp(38px,5vw,58px);line-height:1;margin:10px 0 8px;letter-spacing:-1.5px}.chatTitle span{color:var(--a)}.chatOnline{display:flex;align-items:center;gap:7px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);white-space:nowrap}.chatOnline small{color:var(--mut)}.chatDot{width:8px;height:8px;border-radius:50%;background:#4dffb0;box-shadow:0 0 10px #4dffb0}.chatPanel{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}.chatStatus{padding:10px 14px;border-bottom:1px solid var(--line);font-size:12px;color:var(--mut)}.chatMessages{height:min(58vh,600px);min-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:16px}.chatEmpty{text-align:center;color:var(--mut);padding:28px}.chatBubble{max-width:85%;align-self:flex-start;padding:10px 13px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);overflow-wrap:anywhere;white-space:pre-wrap}.chatBubble.mine{align-self:flex-end;border-color:var(--a)}.chatBubble.admin{border-color:#d6a63d;background:linear-gradient(135deg,rgba(214,166,61,.13),var(--panel2));box-shadow:0 0 16px rgba(214,166,61,.08)}.chatBubble.admin .chatBubbleHead strong{color:#f3c65e}.chatBubbleHead{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:3px;font-size:12px}.chatBubbleHead strong{color:var(--a)}.chatAdminBadge{display:inline-flex;align-items:center;padding:2px 6px;border:1px solid rgba(243,198,94,.55);border-radius:5px;background:rgba(214,166,61,.16);color:#f3c65e;font-size:9px;font-weight:800;letter-spacing:.08em}.chatBubbleHead time{color:var(--mut);font-size:10px}.chatComposer{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:var(--panel2)}.chatComposer textarea{flex:1;min-width:0;resize:none;max-height:140px;padding:11px 13px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--txt)}.chatFoot{margin:0;padding:0 14px 12px;color:var(--mut);font-size:11px;background:var(--panel2)}@media(max-width:600px){.chatHead{flex-direction:column}.chatComposer{padding:8px}.chatComposer button{padding:9px 12px}}
 </style>
 <script>
 var store = window.store;
@@ -1577,16 +1577,24 @@ if(window.sublevelToken)initSublevelAdmin();
     const empty = $("chatEmpty");
     if (empty) empty.remove();
     const bubble = document.createElement("div");
-    bubble.className = "chatBubble" + (data.username === username ? " mine" : "");
+    bubble.className = "chatBubble" + (data.username === username ? " mine" : "") + (data.role === "admin" ? " admin" : "");
     const head = document.createElement("div");
     head.className = "chatBubbleHead";
     const name = document.createElement("strong");
     name.textContent = data.username || "Guest";
+    head.appendChild(name);
+    if (data.role === "admin") {
+      const badge = document.createElement("span");
+      badge.className = "chatAdminBadge";
+      badge.textContent = "◆ ADMIN";
+      badge.setAttribute("aria-label", "Administrator");
+      head.appendChild(badge);
+    }
     const time = document.createElement("time");
     time.textContent = data.time ? new Date(data.time).toLocaleTimeString([], {hour:"numeric",minute:"2-digit"}) : "";
     const body = document.createElement("div");
     body.textContent = data.text || "";
-    head.append(name, time);
+    head.appendChild(time);
     bubble.append(head, body);
     messages.appendChild(bubble);
     messages.scrollTop = messages.scrollHeight;
