@@ -2592,7 +2592,22 @@ export default {
         );
 
       }
-// Default response.
+// LIVE CHAT — authenticated WebSocket, no message persistence.
+    if (url.pathname === '/chat/connect' && request.method === 'GET') {
+      const user = await currentUser(request, url, env);
+      if (!user) return json({ error: 'Please sign in to Sublevel.' }, 401, cors);
+      if (!env.CHAT_ROOM) return json({ error: 'Cloudflare Durable Object binding CHAT_ROOM is not configured.' }, 503, cors);
+      if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') {
+        return json({ error: 'WebSocket upgrade required.' }, 426, cors);
+      }
+      const id = env.CHAT_ROOM.idFromName('sublevel-public-room');
+      const stub = env.CHAT_ROOM.get(id);
+      const chatUrl = new URL(request.url);
+      chatUrl.searchParams.set('username', user.username);
+      return stub.fetch(new Request(chatUrl.toString(), request));
+    }
+
+    // Default response.
       return json({
 
         service: 'Sublevel proxy',
@@ -2630,3 +2645,57 @@ export default {
   }
 
 };
+
+// Durable Object live chat room. Messages and presence exist only in memory;
+// no D1, KV, Durable Object storage, or chat-history API is used.
+export class SublevelChatRoom {
+  constructor(state, env) {
+    this.state = state;
+    this.env = env;
+    this.clients = new Map();
+  }
+  broadcast(payload) {
+    const encoded = JSON.stringify(payload);
+    for (const [socket, info] of this.clients) {
+      try { socket.send(encoded); } catch (_) { this.clients.delete(socket); }
+    }
+  }
+  sendPresence() {
+    const users = [...this.clients.values()].map(x => x.username);
+    this.broadcast({ type: 'presence', users });
+  }
+  async fetch(request) {
+    if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') {
+      return new Response('WebSocket required', { status: 426 });
+    }
+    const username = String(new URL(request.url).searchParams.get('username') || 'Guest')
+      .replace(/[^a-zA-Z0-9 _.-]/g, '').trim().slice(0, 24) || 'Guest';
+    const pair = new WebSocketPair();
+    const client = pair[0], server = pair[1];
+    server.accept();
+    this.clients.set(server, { username, lastMessage: 0, strikes: 0 });
+    server.send(JSON.stringify({ type: 'ready', message: 'Connected. Messages are not saved.' }));
+    this.sendPresence();
+    server.addEventListener('message', event => {
+      const info = this.clients.get(server);
+      if (!info) return;
+      let data;
+      try { data = JSON.parse(event.data); } catch (_) { return; }
+      if (data.type !== 'message') return;
+      const now = Date.now();
+      if (now - info.lastMessage < 700) {
+        info.strikes++;
+        if (info.strikes >= 6) { try { server.close(1008, 'Rate limited'); } catch (_) {} }
+        return;
+      }
+      info.lastMessage = now;
+      const message = String(data.text || '').trim().slice(0, 500);
+      if (!message) return;
+      this.broadcast({ type: 'message', username: info.username, text: message, time: now });
+    });
+    const remove = () => { if (this.clients.delete(server)) this.sendPresence(); };
+    server.addEventListener('close', remove);
+    server.addEventListener('error', remove);
+    return new Response(null, { status: 101, webSocket: client });
+  }
+}
