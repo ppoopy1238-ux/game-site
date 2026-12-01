@@ -83,6 +83,22 @@ For a bug or feature idea, include the affected page or feature, what you expect
 [ppoopy1238-ux/game-site](https://github.com/ppoopy1238-ux/game-site)
 
 
+## Live chat Durable Object setup (important: class must be provisioned first)
+
+The Worker already exports `SublevelChatRoom`, and its route uses the binding `CHAT_ROOM`. Cloudflare will not show this class in the dashboard binding dropdown until the class/namespace has been provisioned by a deployment that includes Durable Object configuration.
+
+Cloudflare's current Wrangler configuration uses the `exports` declaration for new SQLite-backed Durable Objects. The snippet is in [cloudflare/durable-object-config.toml](cloudflare/durable-object-config.toml).
+
+### Provision the class
+
+1. Add the Durable Object binding and class declaration from the config snippet to the Worker deployment configuration.
+2. Deploy the Worker using that configuration. This first deployment provisions the SQLite namespace for `SublevelChatRoom`.
+3. Return to the Cloudflare dashboard's **Settings → Bindings → Add binding → Durable Object**.
+4. Choose the now-available `SublevelChatRoom` namespace and set the variable name to exactly `CHAT_ROOM` if the binding is not already included in the deployment config.
+5. Deploy the Worker again if you added the binding through the dashboard.
+
+**Important:** Do not deploy a new standalone Wrangler config that omits the existing D1 `DB` binding and your other Worker configuration. The snippet is an addition to your existing deployment configuration, not a complete replacement. Preserve the existing D1 binding and all Worker secrets/variables. If you use the Cloudflare dashboard-only editor and do not have a Wrangler config/deployment workflow, the dashboard may not be able to provision this class from the dropdown alone; you will need a config-based deployment (Wrangler or Cloudflare's Git deployment) for the initial class registration.
+
 ## Live chat (temporary, no chat-history database)
 
 The Chat tab uses Cloudflare Durable Objects for a shared WebSocket room. It does **not** write chat messages to D1, KV, or Durable Object storage. People joining later only see messages sent after they connect. The in-memory room broadcasts to connected users and clears when the room instance is restarted/evicted; it is not a chat archive.
