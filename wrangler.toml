@@ -18,3 +18,4 @@ class_name = "SublevelChatRoom"
 [exports.SublevelChatRoom]
 type = "durable-object"
 storage = "sqlite"
+
