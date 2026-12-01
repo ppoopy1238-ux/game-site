@@ -2,6 +2,8 @@
 # BEFORE DEPLOYING: replace the D1 database_id placeholder with the ID of your existing sublevel-db.
 # Do not create a new D1 database; this must point to the existing database.
 
+keep_vars = true
+
 name = "sublevel-proxy"
 main = "cloudflare/worker.js"
 compatibility_date = "2026-12-01"
