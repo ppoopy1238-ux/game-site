@@ -2646,6 +2646,8 @@ export default {
 
 };
 
+// IMPORTANT: This exported class is also declared in the Wrangler deployment config fragment at cloudflare/durable-object-config.toml.
+// Cloudflare must deploy/provision that configuration before the CHAT_ROOM binding can be selected.
 // Durable Object live chat room. Messages and presence exist only in memory;
 // no D1, KV, Durable Object storage, or chat-history API is used.
 export class SublevelChatRoom {
