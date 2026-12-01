@@ -982,7 +982,7 @@ async function sha256Hex(value) {
 
 
 
-async function hashPassword(password, salt) {
+async function hashPassword(password, salt, iterations = 100000) {
 
   const material = await crypto.subtle.importKey(
 
@@ -1008,7 +1008,7 @@ async function hashPassword(password, salt) {
 
       salt: new TextEncoder().encode(salt),
 
-      iterations: 100000,
+      iterations,
 
       hash: 'SHA-256'
 
@@ -1032,33 +1032,43 @@ async function hashPassword(password, salt) {
 
 
 
+// Return the matching PBKDF2 iteration count, or 0 if the password is wrong.
+// 100,000 is the current format; 210,000 supports older deployed versions.
 async function verifyPassword(password, salt, expected) {
 
-  if (!salt || !expected) return false;
+  if (!salt || !expected) return 0;
 
 
 
-  const actual = await hashPassword(password, salt);
+  for (const iterations of [100000, 210000]) {
+
+    const actual = await hashPassword(password, salt, iterations);
 
 
 
-  if (actual.length !== expected.length) return false;
+    if (actual.length !== expected.length) continue;
 
 
 
-  let diff = 0;
+    let diff = 0;
 
 
 
-  for (let i = 0; i < actual.length; i++) {
+    for (let i = 0; i < actual.length; i++) {
 
-    diff |= actual.charCodeAt(i) ^ expected.charCodeAt(i);
+      diff |= actual.charCodeAt(i) ^ expected.charCodeAt(i);
+
+    }
+
+
+
+    if (diff === 0) return iterations;
 
   }
 
 
 
-  return diff === 0;
+  return 0;
 
 }
 
@@ -1610,15 +1620,33 @@ export default {
 
 
 
-        const valid = !!(
+        const matchedIterations = user && user.status === 'active'
 
-          user &&
+          ? await verifyPassword(password, user.salt, user.password_hash)
 
-          user.status === 'active' &&
+          : 0;
 
-          await verifyPassword(password, user.salt, user.password_hash)
+        const valid = matchedIterations !== 0;
 
-        );
+
+
+        // Upgrade legacy 210,000-iteration hashes to the current 100,000 format
+        // after a successful login. The account and password remain unchanged.
+        if (valid && matchedIterations !== 100000) {
+
+          const upgradedSalt = randomHex(16);
+
+          const upgradedHash = await hashPassword(password, upgradedSalt, 100000);
+
+
+
+          await env.DB.prepare(
+
+            "UPDATE users SET password_hash = ?, salt = ? WHERE id = ?"
+
+          ).bind(upgradedHash, upgradedSalt, user.id).run();
+
+        }
 
 
 
