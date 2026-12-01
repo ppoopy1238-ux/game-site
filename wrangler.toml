@@ -9,7 +9,7 @@ compatibility_date = "2026-12-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "sublevel-db"
-database_id = "REPLACE_WITH_EXISTING_D1_DATABASE_ID"
+database_id = "41fd404c-9946-4362-ae31-b6c4fbb50131"
 
 [[durable_objects.bindings]]
 name = "CHAT_ROOM"
