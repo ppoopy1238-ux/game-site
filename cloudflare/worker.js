@@ -2646,8 +2646,10 @@ export default {
 
 };
 
-// IMPORTANT: This exported class is also declared in the Wrangler deployment config fragment at cloudflare/durable-object-config.toml.
-// Cloudflare must deploy/provision that configuration before the CHAT_ROOM binding can be selected.
+// LIVE CHAT DURABLE OBJECT
+// Keep this class name exactly "SublevelChatRoom". Cloudflare must register/export
+// it and create the CHAT_ROOM binding before this Worker can use /chat/connect.
+// See cloudflare/durable-object-config.toml for the required deployment config.
 // Durable Object live chat room. Messages and presence exist only in memory;
 // no D1, KV, Durable Object storage, or chat-history API is used.
 export class SublevelChatRoom {
@@ -2658,8 +2660,12 @@ export class SublevelChatRoom {
   }
   broadcast(payload) {
     const encoded = JSON.stringify(payload);
-    for (const [socket, info] of this.clients) {
-      try { socket.send(encoded); } catch (_) { this.clients.delete(socket); }
+    for (const socket of this.clients.keys()) {
+      try {
+        socket.send(encoded);
+      } catch (_) {
+        this.clients.delete(socket);
+      }
     }
   }
   sendPresence() {
@@ -2676,7 +2682,13 @@ export class SublevelChatRoom {
     const client = pair[0], server = pair[1];
     server.accept();
     this.clients.set(server, { username, lastMessage: 0, strikes: 0 });
-    server.send(JSON.stringify({ type: 'ready', message: 'Connected. Messages are not saved.' }));
+    try {
+      server.send(JSON.stringify({ type: 'ready', message: 'Connected. Messages are not saved.' }));
+    } catch (_) {
+      this.clients.delete(server);
+      try { server.close(); } catch (_) {}
+      return new Response('Could not establish chat connection.', { status: 500 });
+    }
     this.sendPresence();
     server.addEventListener('message', event => {
       const info = this.clients.get(server);
