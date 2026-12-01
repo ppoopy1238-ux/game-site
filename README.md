@@ -39,6 +39,10 @@ Files in this repository may include:
 
 Check each file and its instructions before editing or deploying it. Keep platform-specific code in clearly named files where practical.
 
+## Cloudflare Worker configuration (live chat)
+
+The root `wrangler.toml` contains deployment configuration for `sublevel-proxy`, including the `CHAT_ROOM` Durable Object binding and the `SublevelChatRoom` SQLite-backed namespace declaration. **Before deploying with this configuration, replace `REPLACE_WITH_EXISTING_D1_DATABASE_ID` with the ID of your existing `sublevel-db` database. Do not create a replacement D1 database.** Keep existing Worker secrets and environment variables (including `SESSION_SECRET`, admin credentials, and `SITE_ORIGIN`) configured in Cloudflare. This config provisions the Durable Object namespace during a Wrangler deployment; a code-only dashboard deploy does not provision it.
+
 ## Configuration and secrets
 
 - Add environment variables and secrets in the platform that uses them (Cloudflare or Google Apps Script).
