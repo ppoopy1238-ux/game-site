@@ -81,3 +81,19 @@ For a bug or feature idea, include the affected page or feature, what you expect
 ## Repository
 
 [ppoopy1238-ux/game-site](https://github.com/ppoopy1238-ux/game-site)
+
+
+## Live chat (temporary, no chat-history database)
+
+The Chat tab uses Cloudflare Durable Objects for a shared WebSocket room. It does **not** write chat messages to D1, KV, or Durable Object storage. People joining later only see messages sent after they connect. The in-memory room broadcasts to connected users and clears when the room instance is restarted/evicted; it is not a chat archive.
+
+### Cloudflare setup for chat
+
+1. Open the Cloudflare Worker for Sublevel and add a **Durable Object binding**.
+2. Binding variable name: `CHAT_ROOM`.
+3. Durable Object class name: `SublevelChatRoom`.
+4. Create a Durable Object namespace for that class and complete the migration/deployment Cloudflare prompts. If Cloudflare asks for a migration tag, use a new tag (for example `v1`) and select the class `SublevelChatRoom`.
+5. Paste the updated `cloudflare/worker.js` into the Worker and deploy.
+6. Copy the updated `Index(Google).html` into the Google Apps Script HTML file, save, then deploy a **new version** of the Apps Script web app.
+
+The existing D1 database remains needed for Sublevel login/account authentication. It is **not** used for chat messages.
