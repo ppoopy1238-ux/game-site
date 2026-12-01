@@ -555,6 +555,8 @@ body::before{background:linear-gradient(transparent 50%,var(--scan) 50%)!importa
 #loginGate{background-color:var(--bg)!important;background-image:radial-gradient(900px 500px at 78% -10%,var(--theme-glow),transparent),linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px)!important}
 #sublevel-announcement{background:var(--panel2)!important;color:var(--txt)!important;border-color:var(--line)!important}
 #sublevel-maintenance-screen{background:color-mix(in srgb,var(--bg) 96%,transparent)!important;color:var(--txt)!important}#sublevel-maintenance-screen .sm-card{background:var(--panel)!important;border-color:var(--line)!important}#sublevel-maintenance-screen .sm-mark,#sublevel-maintenance-screen p{color:var(--mut)!important}#sublevel-maintenance-screen button{background:var(--panel2)!important;color:var(--a)!important;border-color:var(--line)!important}
+/* Temporary live chat */
+.chatHead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:8px 0 20px}.chatTitle{font-size:clamp(38px,5vw,58px);line-height:1;margin:10px 0 8px;letter-spacing:-1.5px}.chatTitle span{color:var(--a)}.chatOnline{display:flex;align-items:center;gap:7px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);white-space:nowrap}.chatOnline small{color:var(--mut)}.chatDot{width:8px;height:8px;border-radius:50%;background:#4dffb0;box-shadow:0 0 10px #4dffb0}.chatPanel{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}.chatStatus{padding:10px 14px;border-bottom:1px solid var(--line);font-size:12px;color:var(--mut)}.chatMessages{height:min(58vh,600px);min-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:16px}.chatEmpty{text-align:center;color:var(--mut);padding:28px}.chatBubble{max-width:85%;align-self:flex-start;padding:10px 13px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);overflow-wrap:anywhere;white-space:pre-wrap}.chatBubble.mine{align-self:flex-end;border-color:var(--a)}.chatBubbleHead{display:flex;gap:8px;align-items:baseline;margin-bottom:3px;font-size:12px}.chatBubbleHead strong{color:var(--a)}.chatBubbleHead time{color:var(--mut);font-size:10px}.chatComposer{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:var(--panel2)}.chatComposer textarea{flex:1;min-width:0;resize:none;max-height:140px;padding:11px 13px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--txt)}.chatFoot{margin:0;padding:0 14px 12px;color:var(--mut);font-size:11px;background:var(--panel2)}@media(max-width:600px){.chatHead{flex-direction:column}.chatComposer{padding:8px}.chatComposer button{padding:9px 12px}}
 </style>
 <script>
 var store = window.store;
@@ -611,6 +613,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
   <button class="nav on" data-v="home">Home</button>
   <button class="nav" data-v="games">Games</button>
   <button class="nav" data-v="entertainment">Entertainment</button>
+  <button class="nav" data-v="chat">Chat</button>
   <button class="nav" data-v="ai">AI</button>
   <button class="nav" data-v="settings">Settings</button>
   <button class="nav" data-v="admin" id="adminNav" hidden>Admin</button>
@@ -656,6 +659,10 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
 </section>
 <div id="entModal"><div class="entDlg" role="dialog" aria-modal="true"><div class="entBar"><h2 id="entTitle"></h2><span><a id="entOpen" target="_blank" rel="noopener">Open in Drive</a> <button id="entClose">Close</button></span></div><div id="entBody"></div></div></div>
 
+<section class="view" id="v-chat">
+  <div class="chatHead"><div><div class="aiEyebrow"><span class="aiPulse"></span> SUBLEVEL COMMUNITY</div><h1 class="chatTitle">Live <span>Chat</span></h1><p class="lead">A temporary room. Messages aren't saved and newcomers won't see earlier messages.</p></div><div class="chatOnline"><span class="chatDot"></span><b id="chatOnlineCount">0</b><small>online</small></div></div>
+  <div class="chatPanel"><div class="chatStatus" id="chatStatus">Connect to the live room by opening this tab.</div><div class="chatMessages" id="chatMessages" aria-live="polite"><div class="chatEmpty" id="chatEmpty">No messages yet. Say hello!</div></div><div class="chatComposer"><textarea id="chatInput" maxlength="500" rows="1" placeholder="Write a message… (Enter to send)" disabled></textarea><button class="btn pri" id="chatSend" disabled>Send</button></div><p class="chatFoot">Temporary live chat · No chat history · Be respectful</p></div>
+</section>
 <section class="view" id="v-ai">
   <div class="aiHeading"><div><div class="aiEyebrow"><span class="aiPulse"></span> SUBLEVEL INTELLIGENCE</div><h1 class="aiTitle">AI <span>Studio</span></h1><p class="aiSubtitle">Your private workspace for ideas, questions, and code.</p></div><div class="aiHeadingMark" aria-hidden="true">✳</div></div>
   <div class="aiStatusBar"><div class="aiStatusCopy"><span class="aiStatusDot"></span><div><strong>Assistant status</strong><p id="aiNote">Local AI loads automatically when you open this page.</p></div></div><div id="aiStatus" class="aiStatusText">Local AI will initialize when you open AI.</div></div>
@@ -885,7 +892,54 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
       d.open();
       d.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Sublevel</title>'+
         '<style>html,body{margin:0;height:100%;overflow:hidden;background:#000}iframe{border:0;width:100%;height:100%}</style></head>'+
-        '<body><iframe src="'+url.replace(/"/g,"&quot;")+'" allow="fullscreen; gamepad; autoplay"></iframe></body></html>');
+        '<body><iframe src="'+url.replace(/"/g,"&quot;")+'" allow="fullscreen; gamepad; autoplay"></iframe><script>
+(function(){
+  const $chat=id=>document.getElementById(id);
+  const view=$chat('v-chat'), messages=$chat('chatMessages'), status=$chat('chatStatus'), input=$chat('chatInput'), send=$chat('chatSend'), count=$chat('chatOnlineCount'), empty=$chat('chatEmpty');
+  if(!view||!messages)return;
+  let socket=null, active=false, retryTimer=null, myName='';
+  function setStatus(text,connected){status.textContent=text;input.disabled=!connected;send.disabled=!connected;}
+  function appendMessage(name,text,time){
+    if(empty)empty.remove();
+    const wrap=document.createElement('div');wrap.className='chatBubble'+(name===myName?' mine':'');
+    const head=document.createElement('div');head.className='chatBubbleHead';
+    const who=document.createElement('strong');who.textContent=name;
+    const stamp=document.createElement('time');stamp.textContent=new Date(time||Date.now()).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+    head.append(who,stamp);const body=document.createElement('div');body.textContent=text;wrap.append(head,body);messages.appendChild(wrap);messages.scrollTop=messages.scrollHeight;
+  }
+  function closeChat(){active=false;if(retryTimer)clearTimeout(retryTimer);retryTimer=null;if(socket){try{socket.close()}catch(_){}socket=null}setStatus('Disconnected. Open Chat again to reconnect.',false);}
+  async function connect(){
+    if(!active||socket)return;
+    const token=window.sublevelToken||sessionStorage.getItem('sublevel.auth')||'';
+    const base=window.workerBase&&window.workerBase();
+    if(!token||!base){setStatus('Sign in and configure the Cloudflare Worker to use chat.',false);return}
+    try{
+      const me=await fetch(base+'/auth/me',{headers:{Authorization:'Bearer '+token}});
+      const profile=await me.json();if(!me.ok)throw new Error(profile.error||'Sign-in expired.');
+      myName=profile.user.username;
+      const wsBase=base.replace(/^http:/,'ws:').replace(/^https:/,'wss:');
+      socket=new WebSocket(wsBase+'/chat/connect?token='+encodeURIComponent(token));
+      socket.onopen=()=>setStatus('Connected · messages are temporary and not stored.',true);
+      socket.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(_){return}
+        if(d.type==='presence'){count.textContent=(d.users||[]).length;return}
+        if(d.type==='message')appendMessage(d.username,d.text,d.time);
+        if(d.type==='ready')setStatus(d.message||'Connected.',true);
+      };
+      socket.onclose=()=>{socket=null;setStatus('Connection lost. Reconnecting…',false);if(active)retryTimer=setTimeout(connect,2500)};
+      socket.onerror=()=>setStatus('Chat connection error. Retrying…',false);
+    }catch(err){setStatus(err.message||'Could not connect. Retrying…',false);if(active)retryTimer=setTimeout(connect,3000)}
+  }
+  function sendMessage(){const text=input.value.trim();if(!text||!socket||socket.readyState!==WebSocket.OPEN)return;socket.send(JSON.stringify({type:'message',text}));input.value='';input.style.height='auto';}
+  send.addEventListener('click',sendMessage);
+  input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}});
+  input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,140)+'px'});
+  const navChat=document.querySelector('.nav[data-v="chat"]');
+  if(navChat)navChat.addEventListener('click',()=>{active=true;if(!socket)connect()});
+  document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.v!=='chat')closeChat()}));
+  window.addEventListener('beforeunload',closeChat);
+})();
+</script>
+</body></html>');
 
       d.close();
       try{d.title=T.title;const l=d.createElement("link");l.rel="icon";l.href=T.icon;d.head.appendChild(l)}catch(e){}
