@@ -2632,6 +2632,7 @@ export default {
       const stub = env.CHAT_ROOM.get(id);
       const chatUrl = new URL(request.url);
       chatUrl.searchParams.set('username', user.username);
+      chatUrl.searchParams.set('role', user.role === 'admin' ? 'admin' : 'user');
       return stub.fetch(new Request(chatUrl.toString(), request));
     }
 
@@ -2704,12 +2705,15 @@ export class SublevelChatRoom {
     if (request.headers.get('Upgrade')?.toLowerCase() !== 'websocket') {
       return new Response('WebSocket required', { status: 426 });
     }
-    const username = String(new URL(request.url).searchParams.get('username') || 'Guest')
+    const chatUrl = new URL(request.url);
+    const username = String(chatUrl.searchParams.get('username') || 'Guest')
       .replace(/[^a-zA-Z0-9 _.-]/g, '').trim().slice(0, 24) || 'Guest';
+    // The Worker supplies this role only after validating the user's session.
+    const role = chatUrl.searchParams.get('role') === 'admin' ? 'admin' : 'user';
     const pair = new WebSocketPair();
     const client = pair[0], server = pair[1];
     server.accept();
-    this.clients.set(server, { username, lastMessage: 0, strikes: 0 });
+    this.clients.set(server, { username, role, lastMessage: 0, strikes: 0 });
     try {
       server.send(JSON.stringify({ type: 'ready', message: 'Connected. Messages are not saved.' }));
     } catch (_) {
@@ -2733,7 +2737,7 @@ export class SublevelChatRoom {
       info.lastMessage = now;
       const message = String(data.text || '').trim().slice(0, 500);
       if (!message) return;
-      this.broadcast({ type: 'message', username: info.username, text: message, time: now });
+      this.broadcast({ type: 'message', username: info.username, role: info.role, text: message, time: now });
     });
     const remove = () => { if (this.clients.delete(server)) this.sendPresence(); };
     server.addEventListener('close', remove);
