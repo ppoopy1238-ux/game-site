@@ -892,55 +892,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
       d.open();
       d.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Sublevel</title>'+
         '<style>html,body{margin:0;height:100%;overflow:hidden;background:#000}iframe{border:0;width:100%;height:100%}</style></head>'+
-        '<body><iframe src="'+url.replace(/"/g,"&quot;")+'" allow="fullscreen; gamepad; autoplay"></iframe><script>
-(function(){
-  const $chat=id=>document.getElementById(id);
-  const view=$chat('v-chat'), messages=$chat('chatMessages'), status=$chat('chatStatus'), input=$chat('chatInput'), send=$chat('chatSend'), count=$chat('chatOnlineCount'), empty=$chat('chatEmpty');
-  if(!view||!messages)return;
-  let socket=null, active=false, retryTimer=null, myName='';
-  function setStatus(text,connected){status.textContent=text;input.disabled=!connected;send.disabled=!connected;}
-  function appendMessage(name,text,time){
-    if(empty)empty.remove();
-    const wrap=document.createElement('div');wrap.className='chatBubble'+(name===myName?' mine':'');
-    const head=document.createElement('div');head.className='chatBubbleHead';
-    const who=document.createElement('strong');who.textContent=name;
-    const stamp=document.createElement('time');stamp.textContent=new Date(time||Date.now()).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
-    head.append(who,stamp);const body=document.createElement('div');body.textContent=text;wrap.append(head,body);messages.appendChild(wrap);messages.scrollTop=messages.scrollHeight;
-  }
-  function closeChat(){active=false;if(retryTimer)clearTimeout(retryTimer);retryTimer=null;if(socket){try{socket.close()}catch(_){}socket=null}setStatus('Disconnected. Open Chat again to reconnect.',false);}
-  async function connect(){
-    if(!active||socket)return;
-    const token=window.sublevelToken||sessionStorage.getItem('sublevel.auth')||'';
-    const base=window.workerBase&&window.workerBase();
-    if(!token||!base){setStatus('Sign in and configure the Cloudflare Worker to use chat.',false);return}
-    try{
-      const me=await fetch(base+'/auth/me',{headers:{Authorization:'Bearer '+token}});
-      const profile=await me.json();if(!me.ok)throw new Error(profile.error||'Sign-in expired.');
-      myName=profile.user.username;
-      const wsBase=base.replace(/^http:/,'ws:').replace(/^https:/,'wss:');
-      socket=new WebSocket(wsBase+'/chat/connect?token='+encodeURIComponent(token));
-      socket.onopen=()=>setStatus('Connected · messages are temporary and not stored.',true);
-      socket.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(_){return}
-        if(d.type==='presence'){count.textContent=(d.users||[]).length;return}
-        if(d.type==='message')appendMessage(d.username,d.text,d.time);
-        if(d.type==='ready')setStatus(d.message||'Connected.',true);
-      };
-      socket.onclose=()=>{socket=null;setStatus('Connection lost. Reconnecting…',false);if(active)retryTimer=setTimeout(connect,2500)};
-      socket.onerror=()=>setStatus('Chat connection error. Retrying…',false);
-    }catch(err){setStatus(err.message||'Could not connect. Retrying…',false);if(active)retryTimer=setTimeout(connect,3000)}
-  }
-  function sendMessage(){const text=input.value.trim();if(!text||!socket||socket.readyState!==WebSocket.OPEN)return;socket.send(JSON.stringify({type:'message',text}));input.value='';input.style.height='auto';}
-  send.addEventListener('click',sendMessage);
-  input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage()}});
-  input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,140)+'px'});
-  const navChat=document.querySelector('.nav[data-v="chat"]');
-  if(navChat)navChat.addEventListener('click',()=>{active=true;if(!socket)connect()});
-  document.querySelectorAll('.nav').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.v!=='chat')closeChat()}));
-  window.addEventListener('beforeunload',closeChat);
-})();
-</script>
-</body></html>');
-
+        '<body><iframe src="'+url.replace(/"/g,"&quot;")+'" allow="fullscreen; gamepad; autoplay"></iframe></body></html>');
       d.close();
       try{d.title=T.title;const l=d.createElement("link");l.rel="icon";l.href=T.icon;d.head.appendChild(l)}catch(e){}
       location.replace("https://www.google.com/");
