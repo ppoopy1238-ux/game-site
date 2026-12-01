@@ -1101,7 +1101,7 @@ $("#more").onclick=()=>{state.shown+=150;renderGames(false)};
 const ENG={google:"https://www.google.com/search?igu=1&q=%s",ddg:"https://duckduckgo.com/?q=%s",bing:"https://www.bing.com/search?q=%s",wiki:"https://en.wikipedia.org/w/index.php?search=%s"};
 let wurl="";
 const DEFAULT_WORKER="https://sublevel-proxy.ppoopy1238.workers.dev";
-function workerBase(){const b=store.get("worker",DEFAULT_WORKER).trim().replace(/\/$/,"");
+function workerBase(){const b=(store.get("worker","")||DEFAULT_WORKER).trim().replace(/\/$/,"")||DEFAULT_WORKER;
   // Outside GitHub Pages, route the default Worker through this site's /worker proxy (see netlify.toml) to avoid CORS blocks.
   if(b===DEFAULT_WORKER&&/\.netlify\.app$/i.test(location.hostname)&&/^https?:$/.test(location.protocol))return location.origin+"/worker";
   return b}
@@ -1253,8 +1253,8 @@ $("#treset").onclick=()=>{store.set("tab",DEFAULT_TAB);applyTab(DEFAULT_TAB);fil
 
 $("#cloak").value=store.get("cloak",true)?"on":"off";$("#cloak").onchange=e=>store.set("cloak",e.target.value==="on");
 $("#eng").value=store.get("eng","ddg");$("#eng").onchange=e=>store.set("eng",e.target.value);
-$("#worker").value=store.get("worker","");$("#worker").onchange=e=>store.set("worker",e.target.value.trim().replace(/\/$/,""));
-$("#worker").onblur=e=>{const v=e.target.value.trim().replace(/\/$/,"");e.target.value=v;store.set("worker",v)};
+$("#worker").value=store.get("worker","")||DEFAULT_WORKER;$("#worker").onchange=e=>store.set("worker",e.target.value.trim().replace(/\/$/,"")||DEFAULT_WORKER);
+$("#worker").onblur=e=>{const v=e.target.value.trim().replace(/\/$/,"")||DEFAULT_WORKER;e.target.value=v;store.set("worker",v)};
 $("#sview").value=store.get("sview","inside");$("#sview").onchange=e=>store.set("sview",e.target.value);
 function updatePH(){q.placeholder=workerBase()?"Search the web or enter a website address":"Search the web, or type a game name"}
 $("#prox").value=store.get("prox","");$("#prox").oninput=e=>{store.set("prox",e.target.value);updatePH()};updatePH();
