@@ -1601,7 +1601,7 @@ if(window.sublevelToken)initSublevelAdmin();
     connecting = true; manuallyClosed = false;
     input.disabled = true; send.disabled = true;
     setStatus("Connecting to the live room…");
-    const base = (typeof window.workerBase === "function" ? window.workerBase() : "").replace(/^http/i, location.protocol === "https:" ? "wss" : "ws");
+    const base = (typeof window.workerBase === "function" ? window.workerBase() : "").replace(/^https:/i, "wss:").replace(/^http:/i, "ws:");
     if (!base) { connecting = false; setStatus("The Sublevel Worker URL is not configured."); return; }
     try {
       const me = await fetch(window.workerBase() + "/auth/me", {
