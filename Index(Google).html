@@ -557,6 +557,20 @@ body::before{background:linear-gradient(transparent 50%,var(--scan) 50%)!importa
 #sublevel-maintenance-screen{background:color-mix(in srgb,var(--bg) 96%,transparent)!important;color:var(--txt)!important}#sublevel-maintenance-screen .sm-card{background:var(--panel)!important;border-color:var(--line)!important}#sublevel-maintenance-screen .sm-mark,#sublevel-maintenance-screen p{color:var(--mut)!important}#sublevel-maintenance-screen button{background:var(--panel2)!important;color:var(--a)!important;border-color:var(--line)!important}
 /* Temporary live chat */
 .chatHead{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin:8px 0 20px}.chatTitle{font-size:clamp(38px,5vw,58px);line-height:1;margin:10px 0 8px;letter-spacing:-1.5px}.chatTitle span{color:var(--a)}.chatOnline{display:flex;align-items:center;gap:7px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel);white-space:nowrap}.chatOnline small{color:var(--mut)}.chatDot{width:8px;height:8px;border-radius:50%;background:#4dffb0;box-shadow:0 0 10px #4dffb0}.chatPanel{border:1px solid var(--line);border-radius:14px;background:var(--panel);overflow:hidden}.chatStatus{padding:10px 14px;border-bottom:1px solid var(--line);font-size:12px;color:var(--mut)}.chatMessages{height:min(58vh,600px);min-height:280px;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:16px}.chatEmpty{text-align:center;color:var(--mut);padding:28px}.chatBubble{max-width:85%;align-self:flex-start;padding:10px 13px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);overflow-wrap:anywhere;white-space:pre-wrap}.chatBubble.mine{align-self:flex-end;border-color:var(--a)}.chatBubble.admin{border-color:#d6a63d;background:linear-gradient(135deg,rgba(214,166,61,.13),var(--panel2));box-shadow:0 0 16px rgba(214,166,61,.08)}.chatBubble.admin .chatBubbleHead strong{color:#f3c65e}.chatBubbleHead{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-bottom:3px;font-size:12px}.chatBubbleHead strong{color:var(--a)}.chatAdminBadge{display:inline-flex;align-items:center;padding:2px 6px;border:1px solid rgba(243,198,94,.55);border-radius:5px;background:rgba(214,166,61,.16);color:#f3c65e;font-size:9px;font-weight:800;letter-spacing:.08em}.chatBubbleHead time{color:var(--mut);font-size:10px}.chatComposer{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:var(--panel2)}.chatComposer textarea{flex:1;min-width:0;resize:none;max-height:140px;padding:11px 13px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--txt)}.chatFoot{margin:0;padding:0 14px 12px;color:var(--mut);font-size:11px;background:var(--panel2)}@media(max-width:600px){.chatHead{flex-direction:column}.chatComposer{padding:8px}.chatComposer button{padding:9px 12px}}
+
+/* Sublevel HTML Compiler */
+#v-compiler{max-width:1180px}.compilerHead{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;flex-wrap:wrap}
+.compilerPanel{margin-top:18px;padding:16px;border:1px solid var(--line);border-radius:13px;background:var(--panel)}
+.compilerDrop{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:18px;border:1px dashed color-mix(in srgb,var(--a) 55%,var(--line));border-radius:10px;background:color-mix(in srgb,var(--a) 5%,var(--panel2))}
+.compilerDrop strong{display:block}.compilerDrop small{display:block;color:var(--mut);margin-top:3px}.compilerTools{display:flex;gap:8px;flex-wrap:wrap}
+.compilerFiles{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}.compilerFile{padding:7px 11px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);color:var(--mut);cursor:pointer;font-size:13px}
+.compilerFile.on{border-color:var(--a);color:var(--txt);background:color-mix(in srgb,var(--a) 10%,var(--panel2))}
+.compilerEditor{width:100%;min-height:360px;resize:vertical;padding:15px;border:1px solid var(--line);border-radius:9px;background:#050a12;color:#d8e8f8;font:13px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2;white-space:pre;overflow:auto}
+.compilerStatus{min-height:20px;color:var(--mut);font-size:13px;margin:10px 2px 0}
+#compilerRunner{position:fixed;inset:0;z-index:100;background:#050a12;display:none;flex-direction:column}#compilerRunner.on{display:flex}
+#compilerRunner .pbar{flex-wrap:wrap}#compilerRunner iframe{flex:1;width:100%;height:100%;border:0;background:#fff}
+@media(max-width:600px){.compilerEditor{min-height:260px}.compilerDrop .compilerTools{width:100%}.compilerTools button{flex:1}}
+
 </style>
 <script>
 var store = window.store;
@@ -612,6 +626,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
   <p class="tag">Game distribution network</p>
   <button class="nav on" data-v="home">Home</button>
   <button class="nav" data-v="games">Games</button>
+  <button class="nav" data-v="compiler">HTML Compiler</button>
   <button class="nav" data-v="entertainment">Entertainment</button>
   <button class="nav" data-v="chat">Chat</button>
   <button class="nav" data-v="ai">AI</button>
@@ -833,7 +848,23 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
   </div>
 </section>
 
+
+<section class="view" id="v-compiler">
+  <div class="compilerHead"><div><div class="aiEyebrow"><span class="aiPulse"></span> SUBLEVEL BUILD TOOLS</div><h1 style="font-size:44px">HTML <span style="color:var(--a)">Compiler</span></h1><p class="lead">Upload an HTML project, edit its files, and launch it in a full-screen sandbox just like a game.</p></div></div>
+  <div class="compilerPanel">
+    <div class="compilerDrop" id="compilerDrop"><div><strong>Drop your website or game files here</strong><small>HTML, CSS, JavaScript, images, fonts, JSON and other project assets · files stay in this browser</small></div><div class="compilerTools"><button class="btn pri" id="compilerChoose" type="button">Upload project</button><input id="compilerInput" type="file" multiple hidden accept=".html,.htm,.css,.js,.mjs,.json,.svg,.png,.jpg,.jpeg,.gif,.webp,.ico,.woff,.woff2,.ttf,.otf,.mp3,.wav,.ogg,.mp4,.webm,.txt,.xml,.wasm"></div></div>
+    <div class="compilerFiles" id="compilerFiles" aria-label="Project files"><span class="hint">No files uploaded yet.</span></div>
+    <div class="compilerTools"><button class="btn" id="compilerDownload" type="button" disabled>Download current file</button><button class="btn pri" id="compilerRun" type="button" disabled>▶ Run project</button><button class="btn" id="compilerClear" type="button" disabled>Clear project</button></div>
+    <p class="hint">Choose the main .html file to edit it. Linked CSS, JavaScript and local assets are bundled when you run the project.</p>
+    <textarea class="compilerEditor" id="compilerEditor" aria-label="Project code editor" spellcheck="false" placeholder="Upload an HTML project to begin editing…"></textarea>
+    <p class="compilerStatus" id="compilerStatus" role="status" aria-live="polite">Ready. Select one or more project files to begin.</p>
+  </div>
+</section>
+
 </main>
+
+
+<div id="compilerRunner" role="dialog" aria-label="HTML project player"><div class="pbar"><h3 id="compilerRunTitle">HTML project</h3><button class="btn" id="compilerFullscreen" type="button">Fullscreen</button><button class="btn" id="compilerOpenTab" type="button">Open in new tab</button><button class="btn" id="compilerClose" type="button">Close</button></div><iframe id="compilerFrame" title="Running HTML project" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write; pointer-lock" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-pointer-lock"></iframe></div>
 
 <div id="player" role="dialog" aria-label="Game player">
   <div class="pbar">
@@ -892,7 +923,46 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
       d.open();
       d.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Sublevel</title>'+
         '<style>html,body{margin:0;height:100%;overflow:hidden;background:#000}iframe{border:0;width:100%;height:100%}</style></head>'+
-        '<body><iframe src="'+url.replace(/"/g,"&quot;")+'" allow="fullscreen; gamepad; autoplay"></iframe></body></html>');
+        '<body><iframe src="'+url.replace(/"/g,"&quot;")+'" allow="fullscreen; gamepad; autoplay"></iframe>
+<script id="sublevel-html-compiler">
+(() => {
+ const $=id=>document.getElementById(id),input=$("compilerInput"),editor=$("compilerEditor"),filesEl=$("compilerFiles");
+ if(!input||!editor||!filesEl)return;
+ let project=[],active=-1,runHtml="",runTitle="HTML project";
+ const norm=p=>String(p||"").replace(/\\/g,"/").replace(/^\.\/+/,"").replace(/^\/+/,"");
+ const basename=p=>norm(p).split("/").pop().toLowerCase();
+ const findFile=name=>{const n=norm(name).split("?")[0].split("#")[0];return project.find(x=>norm(x.path).toLowerCase()===n.toLowerCase())||project.find(x=>basename(x.path)===basename(n))};
+ const status=t=>$("compilerStatus").textContent=t;
+ function syncActive(){if(active>=0&&project[active])project[active].text=editor.value}
+ function renderFiles(){filesEl.innerHTML="";if(!project.length){filesEl.innerHTML='<span class="hint">No files uploaded yet.</span>';return}project.forEach((f,i)=>{const b=document.createElement("button");b.type="button";b.className="compilerFile"+(i===active?" on":"");b.textContent=f.path;b.title=f.path;b.onclick=()=>{syncActive();active=i;editor.value=project[i].text||"";renderFiles()};filesEl.appendChild(b)})}
+ async function addFiles(list){for(const file of Array.from(list||[])){const path=norm(file.webkitRelativePath||file.name),existing=project.findIndex(x=>norm(x.path).toLowerCase()===path.toLowerCase()),item={path,file,text:await file.text()};if(existing>=0)project[existing]=item;else project.push(item)}if(active<0||!project[active])active=project.findIndex(x=>/\.html?$/i.test(x.path));if(active<0&&project.length)active=0;editor.value=active>=0?(project[active].text||""):"";$("compilerRun").disabled=!project.some(x=>/\.html?$/i.test(x.path));$("compilerDownload").disabled=active<0;$("compilerClear").disabled=!project.length;renderFiles();status(project.length+" file(s) loaded. Select the main HTML file, then run the project.")}
+ $("compilerChoose").onclick=()=>input.click();input.addEventListener("change",()=>{addFiles(input.files);input.value=""});
+ const drop=$("compilerDrop");["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.style.borderColor="var(--a)"}));["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.style.borderColor=""}));drop.addEventListener("drop",e=>addFiles(e.dataTransfer.files));
+ editor.addEventListener("input",()=>{syncActive();status("Edits are ready. Run the project to preview the latest version.")});
+ $("compilerClear").onclick=()=>{project=[];active=-1;editor.value="";renderFiles();$("compilerRun").disabled=true;$("compilerDownload").disabled=true;$("compilerClear").disabled=true;status("Project cleared.")};
+ $("compilerDownload").onclick=()=>{syncActive();if(active<0)return;const blob=new Blob([project[active].text||""],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=basename(project[active].path)||"project.txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+ async function dataUrl(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)})}
+ async function buildProject(){
+  syncActive();const main=(active>=0&&project[active]&&/\.html?$/i.test(project[active].path)?project[active]:null)||project.find(x=>/\.html?$/i.test(x.path));if(!main)throw Error("Upload an HTML file to run this project.");
+  let html=main.text||"";const usedCss=new Set(),usedJs=new Set(),assetData=new Map();
+  for(const f of project){if(!/\.(html?|css|m?js|json|txt)$/i.test(f.path)){try{const data=await dataUrl(f.file);assetData.set(norm(f.path).toLowerCase(),data);assetData.set(basename(f.path),data)}catch(e){}}}
+  const cssText=async file=>{let text=file.text||"";text=text.replace(/url\(\s*(['"]?)(?!data:|https?:|blob:|#)([^)'"]+)\1\s*\)/gi,(all,q,ref)=>{const f=findFile(norm(file.path).split("/").slice(0,-1).concat(norm(ref)).join("/"))||findFile(ref),data=f&&assetData.get(norm(f.path).toLowerCase());return data?"url('"+data+"')":all});return text};
+  const linkRe=/<link\b[^>]*>/gi;let m,out="",last=0;while((m=linkRe.exec(html))){const tag=m[0],href=(tag.match(/\bhref\s*=\s*(['"])(.*?)\1/i)||[])[2];if(href&&!/^(https?:|data:|\/\/|#)/i.test(href)&&/\.css(?:[?#]|$)/i.test(href)){const f=findFile(href)||findFile(norm(main.path).split("/").slice(0,-1).concat(norm(href)).join("/"));if(f){out+=html.slice(last,m.index)+"<style>\n"+await cssText(f)+"\n</style>";last=linkRe.lastIndex;usedCss.add(f)}}}html=out+html.slice(last);
+  html=html.replace(/<script\b([^>]*)\bsrc\s*=\s*(['"])(.*?)\2([^>]*)>\s*<\/script>/gi,(all,before,q,src,after)=>{if(/^(https?:|\/\/|data:)/i.test(src))return all;const f=findFile(src)||findFile(norm(main.path).split("/").slice(0,-1).concat(norm(src)).join("/"));if(!f)return all;usedJs.add(f);return "<script"+before+after+">\n"+f.text+"\n<\/script>"});
+  for(const f of project.filter(x=>/\.css$/i.test(x.path)))if(!usedCss.has(f))html=html.replace(/<\/head>/i,"<style>\n"+await cssText(f)+"\n</style>\n</head>");
+  for(const f of project.filter(x=>/\.(m?js)$/i.test(x.path)))if(!usedJs.has(f))html=html.replace(/<\/body>/i,"<script>\n"+f.text+"\n<\/script>\n</body>");
+  html=html.replace(/\b(src|href|poster)\s*=\s*(['"])(?!https?:|\/\/|data:|#|javascript:)(.*?)\2/gi,(all,attr,q,ref)=>{const f=findFile(ref)||findFile(norm(main.path).split("/").slice(0,-1).concat(norm(ref)).join("/")),data=f&&assetData.get(norm(f.path).toLowerCase());return data?attr+"="+q+data+q:all});
+  if(!/<!doctype/i.test(html))html="<!doctype html>\n"+html;return {html,title:main.path.split("/").pop()};
+ }
+ $("compilerRun").onclick=async()=>{try{status("Preparing project…");const result=await buildProject();runHtml=result.html;runTitle=result.title;$("compilerRunTitle").textContent=runTitle;$("compilerFrame").srcdoc=runHtml;$("compilerRunner").classList.add("on");document.body.style.overflow="hidden";status("Project is running in the full-screen player.")}catch(e){status("Could not run project: "+(e.message||e))}};
+ $("compilerClose").onclick=()=>{$("compilerRunner").classList.remove("on");$("compilerFrame").srcdoc="";document.body.style.overflow=""};
+ $("compilerFullscreen").onclick=()=>{const f=$("compilerFrame");if(f.requestFullscreen)f.requestFullscreen();else if($("compilerRunner").requestFullscreen)$("compilerRunner").requestFullscreen()};
+ $("compilerOpenTab").onclick=()=>{if(!runHtml)return;const w=window.open("about:blank","_blank");if(w){w.document.open();w.document.write(runHtml);w.document.close()}};
+ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("compilerRunner").classList.contains("on")&&!document.fullscreenElement)$("compilerClose").click()});
+})();
+</script>
+
+</body></html>');
       d.close();
       try{d.title=T.title;const l=d.createElement("link");l.rel="icon";l.href=T.icon;d.head.appendChild(l)}catch(e){}
       location.replace("https://www.google.com/");
