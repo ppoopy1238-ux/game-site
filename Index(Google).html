@@ -1864,7 +1864,7 @@ window.SublevelLocalAI={
  const $=id=>document.getElementById(id),input=$("compilerInput"),editor=$("compilerEditor"),filesEl=$("compilerFiles");
  if(!input||!editor||!filesEl)return;
  let project=[],active=-1,runHtml="";
- const norm=p=>String(p||"").replace(/\\/g,"/").replace(/^\.\\/+/, "").replace(/^\/+/, "");
+ const norm=p=>String(p||"").replace(/\\/g,"/").replace(/^\.\//, "").replace(/^\/+/, "");
  const basename=p=>norm(p).split("/").pop().toLowerCase();
  const findFile=name=>{const n=norm(name).split("?")[0].split("#")[0];return project.find(x=>norm(x.path).toLowerCase()===n.toLowerCase())||project.find(x=>basename(x.path)===basename(n))};
  const status=t=>{const el=$("compilerStatus");if(el)el.textContent=t};
