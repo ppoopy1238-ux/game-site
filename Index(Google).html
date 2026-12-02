@@ -923,46 +923,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
       d.open();
       d.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Sublevel</title>'+
         '<style>html,body{margin:0;height:100%;overflow:hidden;background:#000}iframe{border:0;width:100%;height:100%}</style></head>'+
-        '<body><iframe src="'+url.replace(/"/g,"&quot;")+'" allow="fullscreen; gamepad; autoplay"></iframe>
-<script id="sublevel-html-compiler">
-(() => {
- const $=id=>document.getElementById(id),input=$("compilerInput"),editor=$("compilerEditor"),filesEl=$("compilerFiles");
- if(!input||!editor||!filesEl)return;
- let project=[],active=-1,runHtml="",runTitle="HTML project";
- const norm=p=>String(p||"").replace(/\\/g,"/").replace(/^\.\/+/,"").replace(/^\/+/,"");
- const basename=p=>norm(p).split("/").pop().toLowerCase();
- const findFile=name=>{const n=norm(name).split("?")[0].split("#")[0];return project.find(x=>norm(x.path).toLowerCase()===n.toLowerCase())||project.find(x=>basename(x.path)===basename(n))};
- const status=t=>$("compilerStatus").textContent=t;
- function syncActive(){if(active>=0&&project[active])project[active].text=editor.value}
- function renderFiles(){filesEl.innerHTML="";if(!project.length){filesEl.innerHTML='<span class="hint">No files uploaded yet.</span>';return}project.forEach((f,i)=>{const b=document.createElement("button");b.type="button";b.className="compilerFile"+(i===active?" on":"");b.textContent=f.path;b.title=f.path;b.onclick=()=>{syncActive();active=i;editor.value=project[i].text||"";renderFiles()};filesEl.appendChild(b)})}
- async function addFiles(list){for(const file of Array.from(list||[])){const path=norm(file.webkitRelativePath||file.name),existing=project.findIndex(x=>norm(x.path).toLowerCase()===path.toLowerCase()),item={path,file,text:await file.text()};if(existing>=0)project[existing]=item;else project.push(item)}if(active<0||!project[active])active=project.findIndex(x=>/\.html?$/i.test(x.path));if(active<0&&project.length)active=0;editor.value=active>=0?(project[active].text||""):"";$("compilerRun").disabled=!project.some(x=>/\.html?$/i.test(x.path));$("compilerDownload").disabled=active<0;$("compilerClear").disabled=!project.length;renderFiles();status(project.length+" file(s) loaded. Select the main HTML file, then run the project.")}
- $("compilerChoose").onclick=()=>input.click();input.addEventListener("change",()=>{addFiles(input.files);input.value=""});
- const drop=$("compilerDrop");["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.style.borderColor="var(--a)"}));["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.style.borderColor=""}));drop.addEventListener("drop",e=>addFiles(e.dataTransfer.files));
- editor.addEventListener("input",()=>{syncActive();status("Edits are ready. Run the project to preview the latest version.")});
- $("compilerClear").onclick=()=>{project=[];active=-1;editor.value="";renderFiles();$("compilerRun").disabled=true;$("compilerDownload").disabled=true;$("compilerClear").disabled=true;status("Project cleared.")};
- $("compilerDownload").onclick=()=>{syncActive();if(active<0)return;const blob=new Blob([project[active].text||""],{type:"text/plain;charset=utf-8"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=basename(project[active].path)||"project.txt";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
- async function dataUrl(file){return new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(r.result);r.onerror=reject;r.readAsDataURL(file)})}
- async function buildProject(){
-  syncActive();const main=(active>=0&&project[active]&&/\.html?$/i.test(project[active].path)?project[active]:null)||project.find(x=>/\.html?$/i.test(x.path));if(!main)throw Error("Upload an HTML file to run this project.");
-  let html=main.text||"";const usedCss=new Set(),usedJs=new Set(),assetData=new Map();
-  for(const f of project){if(!/\.(html?|css|m?js|json|txt)$/i.test(f.path)){try{const data=await dataUrl(f.file);assetData.set(norm(f.path).toLowerCase(),data);assetData.set(basename(f.path),data)}catch(e){}}}
-  const cssText=async file=>{let text=file.text||"";text=text.replace(/url\(\s*(['"]?)(?!data:|https?:|blob:|#)([^)'"]+)\1\s*\)/gi,(all,q,ref)=>{const f=findFile(norm(file.path).split("/").slice(0,-1).concat(norm(ref)).join("/"))||findFile(ref),data=f&&assetData.get(norm(f.path).toLowerCase());return data?"url('"+data+"')":all});return text};
-  const linkRe=/<link\b[^>]*>/gi;let m,out="",last=0;while((m=linkRe.exec(html))){const tag=m[0],href=(tag.match(/\bhref\s*=\s*(['"])(.*?)\1/i)||[])[2];if(href&&!/^(https?:|data:|\/\/|#)/i.test(href)&&/\.css(?:[?#]|$)/i.test(href)){const f=findFile(href)||findFile(norm(main.path).split("/").slice(0,-1).concat(norm(href)).join("/"));if(f){out+=html.slice(last,m.index)+"<style>\n"+await cssText(f)+"\n</style>";last=linkRe.lastIndex;usedCss.add(f)}}}html=out+html.slice(last);
-  html=html.replace(/<script\b([^>]*)\bsrc\s*=\s*(['"])(.*?)\2([^>]*)>\s*<\/script>/gi,(all,before,q,src,after)=>{if(/^(https?:|\/\/|data:)/i.test(src))return all;const f=findFile(src)||findFile(norm(main.path).split("/").slice(0,-1).concat(norm(src)).join("/"));if(!f)return all;usedJs.add(f);return "<script"+before+after+">\n"+f.text+"\n<\/script>"});
-  for(const f of project.filter(x=>/\.css$/i.test(x.path)))if(!usedCss.has(f))html=html.replace(/<\/head>/i,"<style>\n"+await cssText(f)+"\n</style>\n</head>");
-  for(const f of project.filter(x=>/\.(m?js)$/i.test(x.path)))if(!usedJs.has(f))html=html.replace(/<\/body>/i,"<script>\n"+f.text+"\n<\/script>\n</body>");
-  html=html.replace(/\b(src|href|poster)\s*=\s*(['"])(?!https?:|\/\/|data:|#|javascript:)(.*?)\2/gi,(all,attr,q,ref)=>{const f=findFile(ref)||findFile(norm(main.path).split("/").slice(0,-1).concat(norm(ref)).join("/")),data=f&&assetData.get(norm(f.path).toLowerCase());return data?attr+"="+q+data+q:all});
-  if(!/<!doctype/i.test(html))html="<!doctype html>\n"+html;return {html,title:main.path.split("/").pop()};
- }
- $("compilerRun").onclick=async()=>{try{status("Preparing project…");const result=await buildProject();runHtml=result.html;runTitle=result.title;$("compilerRunTitle").textContent=runTitle;$("compilerFrame").srcdoc=runHtml;$("compilerRunner").classList.add("on");document.body.style.overflow="hidden";status("Project is running in the full-screen player.")}catch(e){status("Could not run project: "+(e.message||e))}};
- $("compilerClose").onclick=()=>{$("compilerRunner").classList.remove("on");$("compilerFrame").srcdoc="";document.body.style.overflow=""};
- $("compilerFullscreen").onclick=()=>{const f=$("compilerFrame");if(f.requestFullscreen)f.requestFullscreen();else if($("compilerRunner").requestFullscreen)$("compilerRunner").requestFullscreen()};
- $("compilerOpenTab").onclick=()=>{if(!runHtml)return;const w=window.open("about:blank","_blank");if(w){w.document.open();w.document.write(runHtml);w.document.close()}};
- document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("compilerRunner").classList.contains("on")&&!document.fullscreenElement)$("compilerClose").click()});
-})();
-</script>
-
-</body></html>');
+        '<body><iframe src="'+url.replace(/"/g,"&quot;")+'" allow="fullscreen; gamepad; autoplay"></iframe></body></html>');
       d.close();
       try{d.title=T.title;const l=d.createElement("link");l.rel="icon";l.href=T.icon;d.head.appendChild(l)}catch(e){}
       location.replace("https://www.google.com/");
