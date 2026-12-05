@@ -2041,13 +2041,13 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
           engine = null;
           activeModel = "";
           const message = String(error && error.message || error);
-          if (!/Cache\\.add\\(\\)|network|fetch|failed to execute/i.test(message) || attempt === 3) break;
+          if (!/Cache\.add\(\)|network|fetch|failed to execute/i.test(message) || attempt === 3) break;
           await new Promise(function (resolve) { setTimeout(resolve, 1200 * attempt); });
         }
       }
 
       const message = String(lastError && lastError.message || lastError || "Unknown download error");
-      if (/Cache\\.add\\(\\)|network|fetch|failed to execute/i.test(message)) {
+      if (/Cache\.add\(\)|network|fetch|failed to execute/i.test(message)) {
         throw new Error("Model download failed after 3 attempts. Check your internet connection and make sure you have at least 5–10 GB of free device storage. Then reload the site and try again. If it keeps failing, clear this site's stored data/cache and retry. Details: " + message);
       }
       throw lastError;
