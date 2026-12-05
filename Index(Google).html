@@ -694,6 +694,124 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
   <p class="hint">These are third-party hosted ports. Some games may refuse to run inside an embedded player; use “Open in new tab” if that happens.</p>
 </section>
 
+<div id="emuPlayer" aria-label="Emulation game player">
+  <div class="pbar">
+    <h3 id="emuTitle">Emulation game</h3>
+    <a id="emuOpen" href="https://slyr.pages.dev/" target="_blank" rel="noopener noreferrer">Open in new tab</a>
+    <button class="btn" id="emuFullscreen" type="button">Fullscreen</button>
+    <button class="btn" id="emuClose" type="button">Close</button>
+  </div>
+  <p id="emuNote">Loading the game from its original host…</p>
+  <iframe id="emuFrame" title="Emulation game" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads allow-pointer-lock" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write" referrerpolicy="no-referrer"></iframe>
+</div>
+
+<script id="sublevel-emulation">
+(() => {
+  const $ = id => document.getElementById(id);
+  const base = "https://slyr.pages.dev/ports/";
+  const games = [
+    ["BeamNG.drive","beamng","Driving","Vehicle physics and sandbox driving"],
+    ["Rocket League","rocketleague","Driving","Arcade car-soccer action"],
+    ["Clustertruck","clustertruck","Driving","Wild first-person truck platforming"],
+    ["Hill Climb Racing","hillclimbracing","Driving","Physics-based hill racing"],
+    ["Totally Accurate Battle Simulator","tabs","Simulation","Wobbly physics battle simulator"],
+    ["People Playground","peopleplayground","Simulation","Physics sandbox"],
+    ["Spore","spore.html","Simulation","Creature evolution and simulation"],
+    ["Kerbal Space Program","kerbal.html","Simulation","Spaceflight sandbox port"],
+    ["Half-Life","halflife","Action","Classic first-person sci-fi shooter"],
+    ["Half-Life 2","halflife2","Action","Story-driven physics shooter"],
+    ["Portal","portal","Action","First-person portal puzzle game"],
+    ["Call of Duty 4","cod4","Action","Classic military shooter port"],
+    ["ULTRAKILL","ultrakill","Action","Fast-paced retro-inspired shooter"],
+    ["Cuphead","cuphead","Action","Run-and-gun boss battles"],
+    ["Bendy and the Ink Machine","bendyandtheinkmachine","Horror","Atmospheric horror adventure"],
+    ["Granny","granny","Horror","Stealth horror escape game"],
+    ["Hello Neighbor","helloneighbor","Horror","Stealth and exploration"],
+    ["Project Zomboid","zomboid","Survival","Open-world survival sandbox"],
+    ["Hollow Knight","hollowknight","Adventure","Metroidvania adventure"],
+    ["Hollow Knight: Silksong","hollowknightsilksong","Adventure","Silksong browser port"],
+    ["Stardew Valley","stardewvalley","Adventure","Farming and life simulation"],
+    ["Undertale","undertale","Adventure","Story-rich RPG"],
+    ["Deltarune","deltarune","Adventure","Chapter-based RPG adventure"],
+    ["Luigi's Mansion","luigimansion","Retro / Console","Console-style action adventure"],
+    ["Super Smash Bros. Melee","melee","Retro / Console","Classic platform fighting"],
+    ["SpongeBob SquarePants (PS2)","spongebobps2","Retro / Console","PlayStation 2-era game port"],
+    ["Diablo","diablo","RPG","Classic action RPG"],
+    ["Fallout 2","fallout2","RPG","Classic post-apocalyptic RPG"],
+    ["The Elder Scrolls V: Skyrim","skyrim","RPG","Open-world fantasy RPG"],
+    ["Balatro","balatro","Strategy","Poker-inspired roguelike"],
+    ["Bloons TD 6","btd6","Strategy","Tower defense strategy"],
+    ["Brotato","brotato","Action","Arena survival roguelite"],
+    ["Inscryption","inscryption","Strategy","Dark card-based adventure"],
+    ["Among Us (Classic)","amongusold","Party","Social deduction game"],
+    ["Webfishing","webfishing","Party","Relaxed multiplayer fishing"],
+    ["R.E.P.O.","repo","Horror","Co-op horror extraction game"],
+    ["Octodad","octodad","Party","Physics comedy adventure"],
+    ["Postal","postal","Action","Top-down action port"],
+    ["Ravenfield","ravenfield","Action","Sandbox battle game"]
+  ].map(([name,slug,category,description]) => ({name,slug,category,description}));
+  const categories = ["All", ...new Set(games.map(g => g.category))];
+  let activeCategory = "All";
+  const grid = $("emuGrid"), cats = $("emuCats"), query = $("emuQ");
+  const frame = $("emuFrame"), player = $("emuPlayer"), open = $("emuOpen");
+  function render() {
+    const q = (query.value || "").trim().toLowerCase();
+    const filtered = games.filter(g =>
+      (activeCategory === "All" || g.category === activeCategory) &&
+      (!q || (g.name + " " + g.description + " " + g.category).toLowerCase().includes(q))
+    );
+    grid.replaceChildren();
+    filtered.forEach(g => {
+      const card = document.createElement("button");
+      card.type = "button"; card.className = "emuCard";
+      const title = document.createElement("strong"); title.textContent = g.name;
+      const desc = document.createElement("span"); desc.textContent = g.description;
+      const tag = document.createElement("small"); tag.textContent = "PLAY  ↗  ·  " + g.category;
+      card.append(title, desc, tag);
+      card.addEventListener("click", () => launch(g));
+      grid.appendChild(card);
+    });
+    $("emuCount").textContent = filtered.length + " games shown · " + games.length + " curated ports";
+    if (!filtered.length) {
+      const empty = document.createElement("div"); empty.className = "empty";
+      empty.textContent = "No games match. Try another search or category.";
+      grid.appendChild(empty);
+    }
+    cats.replaceChildren();
+    categories.forEach(category => {
+      const chip = document.createElement("button");
+      chip.type = "button"; chip.className = "chip" + (category === activeCategory ? " on" : "");
+      chip.textContent = category;
+      chip.addEventListener("click", () => { activeCategory = category; render(); });
+      cats.appendChild(chip);
+    });
+  }
+  function launch(game) {
+    const url = base + (game.slug.endsWith(".html") ? game.slug : game.slug + "/");
+    $("emuTitle").textContent = game.name;
+    $("emuNote").textContent = "Loading from Slyr's hosted port. If the frame stays blank, use Open in new tab; the host may block embedding.";
+    open.href = url;
+    frame.src = url;
+    player.classList.add("on");
+    document.body.style.overflow = "hidden";
+  }
+  function close() {
+    player.classList.remove("on");
+    frame.src = "about:blank";
+    document.body.style.overflow = "";
+  }
+  query.addEventListener("input", render);
+  $("emuClose").addEventListener("click", close);
+  $("emuFullscreen").addEventListener("click", () => {
+    if (frame.requestFullscreen) frame.requestFullscreen();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && player.classList.contains("on") && !document.fullscreenElement) close();
+  });
+  render();
+})();
+</script>
+
 <section class="view" id="v-entertainment">
   <h1 style="font-size:44px">Entertainment</h1>
   <p class="hint">Plays shared Google Drive files. Files must be shared as "Anyone with the link".</p>
@@ -953,125 +1071,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
       d.open();
       d.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Sublevel</title>'+
         '<style>html,body{margin:0;height:100%;overflow:hidden;background:#000}iframe{border:0;width:100%;height:100%}</style></head>'+
-        '<body><iframe src="'+url.replace(/"/g,"&quot;")+'" allow="fullscreen; gamepad; autoplay"></iframe>
-<div id="emuPlayer" aria-label="Emulation game player">
-  <div class="pbar">
-    <h3 id="emuTitle">Emulation game</h3>
-    <a id="emuOpen" href="https://slyr.pages.dev/" target="_blank" rel="noopener noreferrer">Open in new tab</a>
-    <button class="btn" id="emuFullscreen" type="button">Fullscreen</button>
-    <button class="btn" id="emuClose" type="button">Close</button>
-  </div>
-  <p id="emuNote">Loading the game from its original host…</p>
-  <iframe id="emuFrame" title="Emulation game" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads allow-pointer-lock" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write" referrerpolicy="no-referrer"></iframe>
-</div>
-<script id="sublevel-emulation">
-(() => {
-  const $ = id => document.getElementById(id);
-  const base = "https://slyr.pages.dev/ports/";
-  const games = [
-    ["BeamNG.drive","beamng","Driving","Vehicle physics and sandbox driving"],
-    ["Rocket League","rocketleague","Driving","Arcade car-soccer action"],
-    ["Clustertruck","clustertruck","Driving","Wild first-person truck platforming"],
-    ["Hill Climb Racing","hillclimbracing","Driving","Physics-based hill racing"],
-    ["Totally Accurate Battle Simulator","tabs","Simulation","Wobbly physics battle simulator"],
-    ["People Playground","peopleplayground","Simulation","Physics sandbox"],
-    ["Spore","spore.html","Simulation","Creature evolution and simulation"],
-    ["Kerbal Space Program","kerbal.html","Simulation","Spaceflight sandbox port"],
-    ["Half-Life","halflife","Action","Classic first-person sci-fi shooter"],
-    ["Half-Life 2","halflife2","Action","Story-driven physics shooter"],
-    ["Portal","portal","Action","First-person portal puzzle game"],
-    ["Call of Duty 4","cod4","Action","Classic military shooter port"],
-    ["ULTRAKILL","ultrakill","Action","Fast-paced retro-inspired shooter"],
-    ["Cuphead","cuphead","Action","Run-and-gun boss battles"],
-    ["Bendy and the Ink Machine","bendyandtheinkmachine","Horror","Atmospheric horror adventure"],
-    ["Granny","granny","Horror","Stealth horror escape game"],
-    ["Hello Neighbor","helloneighbor","Horror","Stealth and exploration"],
-    ["Project Zomboid","zomboid","Survival","Open-world survival sandbox"],
-    ["Hollow Knight","hollowknight","Adventure","Metroidvania adventure"],
-    ["Hollow Knight: Silksong","hollowknightsilksong","Adventure","Silksong browser port"],
-    ["Stardew Valley","stardewvalley","Adventure","Farming and life simulation"],
-    ["Undertale","undertale","Adventure","Story-rich RPG"],
-    ["Deltarune","deltarune","Adventure","Chapter-based RPG adventure"],
-    ["Luigi's Mansion","luigimansion","Retro / Console","Console-style action adventure"],
-    ["Super Smash Bros. Melee","melee","Retro / Console","Classic platform fighting"],
-    ["SpongeBob SquarePants (PS2)","spongebobps2","Retro / Console","PlayStation 2-era game port"],
-    ["Diablo","diablo","RPG","Classic action RPG"],
-    ["Fallout 2","fallout2","RPG","Classic post-apocalyptic RPG"],
-    ["The Elder Scrolls V: Skyrim","skyrim","RPG","Open-world fantasy RPG"],
-    ["Balatro","balatro","Strategy","Poker-inspired roguelike"],
-    ["Bloons TD 6","btd6","Strategy","Tower defense strategy"],
-    ["Brotato","brotato","Action","Arena survival roguelite"],
-    ["Inscryption","inscryption","Strategy","Dark card-based adventure"],
-    ["Among Us (Classic)","amongusold","Party","Social deduction game"],
-    ["Webfishing","webfishing","Party","Relaxed multiplayer fishing"],
-    ["R.E.P.O.","repo","Horror","Co-op horror extraction game"],
-    ["Octodad","octodad","Party","Physics comedy adventure"],
-    ["Postal","postal","Action","Top-down action port"],
-    ["Ravenfield","ravenfield","Action","Sandbox battle game"]
-  ].map(([name,slug,category,description]) => ({name,slug,category,description}));
-  const categories = ["All", ...new Set(games.map(g => g.category))];
-  let activeCategory = "All";
-  const grid = $("emuGrid"), cats = $("emuCats"), query = $("emuQ");
-  const frame = $("emuFrame"), player = $("emuPlayer"), open = $("emuOpen");
-  function render() {
-    const q = (query.value || "").trim().toLowerCase();
-    const filtered = games.filter(g =>
-      (activeCategory === "All" || g.category === activeCategory) &&
-      (!q || (g.name + " " + g.description + " " + g.category).toLowerCase().includes(q))
-    );
-    grid.replaceChildren();
-    filtered.forEach(g => {
-      const card = document.createElement("button");
-      card.type = "button"; card.className = "emuCard";
-      const title = document.createElement("strong"); title.textContent = g.name;
-      const desc = document.createElement("span"); desc.textContent = g.description;
-      const tag = document.createElement("small"); tag.textContent = "PLAY  ↗  ·  " + g.category;
-      card.append(title, desc, tag);
-      card.addEventListener("click", () => launch(g));
-      grid.appendChild(card);
-    });
-    $("emuCount").textContent = filtered.length + " games shown · " + games.length + " curated ports";
-    if (!filtered.length) {
-      const empty = document.createElement("div"); empty.className = "empty";
-      empty.textContent = "No games match. Try another search or category.";
-      grid.appendChild(empty);
-    }
-    cats.replaceChildren();
-    categories.forEach(category => {
-      const chip = document.createElement("button");
-      chip.type = "button"; chip.className = "chip" + (category === activeCategory ? " on" : "");
-      chip.textContent = category;
-      chip.addEventListener("click", () => { activeCategory = category; render(); });
-      cats.appendChild(chip);
-    });
-  }
-  function launch(game) {
-    const url = base + (game.slug.endsWith(".html") ? game.slug : game.slug + "/");
-    $("emuTitle").textContent = game.name;
-    $("emuNote").textContent = "Loading from Slyr's hosted port. If the frame stays blank, use Open in new tab; the host may block embedding.";
-    open.href = url;
-    frame.src = url;
-    player.classList.add("on");
-    document.body.style.overflow = "hidden";
-  }
-  function close() {
-    player.classList.remove("on");
-    frame.src = "about:blank";
-    document.body.style.overflow = "";
-  }
-  query.addEventListener("input", render);
-  $("emuClose").addEventListener("click", close);
-  $("emuFullscreen").addEventListener("click", () => {
-    if (frame.requestFullscreen) frame.requestFullscreen();
-  });
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && player.classList.contains("on") && !document.fullscreenElement) close();
-  });
-  render();
-})();
-</script>
-
-</body></html>');
+        '<body><iframe src="'+url.replace(/"/g,"&quot;")+'" allow="fullscreen; gamepad; autoplay"></iframe></body></html>');
       d.close();
       try{d.title=T.title;const l=d.createElement("link");l.rel="icon";l.href=T.icon;d.head.appendChild(l)}catch(e){}
       location.replace("https://www.google.com/");
