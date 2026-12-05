@@ -962,7 +962,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
     <button class="btn" id="emuClose" type="button">Close</button>
   </div>
   <p id="emuNote">Loading the game from its original host…</p>
-  <iframe id="emuFrame" title="Emulation game" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write" referrerpolicy="no-referrer"></iframe>
+  <iframe id="emuFrame" title="Emulation game" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads allow-pointer-lock" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write" referrerpolicy="no-referrer"></iframe>
 </div>
 <script id="sublevel-emulation">
 (() => {
@@ -976,7 +976,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
     ["Totally Accurate Battle Simulator","tabs","Simulation","Wobbly physics battle simulator"],
     ["People Playground","peopleplayground","Simulation","Physics sandbox"],
     ["Spore","spore.html","Simulation","Creature evolution and simulation"],
-    ["Kerbal-style Space Game","kerbal.html","Simulation","Spaceflight sandbox port"],
+    ["Kerbal Space Program","kerbal.html","Simulation","Spaceflight sandbox port"],
     ["Half-Life","halflife","Action","Classic first-person sci-fi shooter"],
     ["Half-Life 2","halflife2","Action","Story-driven physics shooter"],
     ["Portal","portal","Action","First-person portal puzzle game"],
