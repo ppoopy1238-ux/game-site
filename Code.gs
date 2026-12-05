@@ -1,11 +1,36 @@
 function appFile_() {
-  var names = ['Untitled', 'untitled', 'Index', 'index', 'Index(Google)'];
+  // Apps Script's HTML service expects the file name without ".html",
+  // but some projects/files may be referenced with the extension included.
+  // Try the common case variants and both naming styles.
+  var names = [
+    'Untitled', 'untitled', 'UNTITLED',
+    'Untitled.html', 'untitled.html', 'UNTITLED.html',
+    'Index', 'index', 'INDEX',
+    'Index.html', 'index.html', 'INDEX.html',
+    'Index(Google)', 'Index(Google).html'
+  ];
+  var lastError = null;
+
   for (var i = 0; i < names.length; i++) {
     try {
       return HtmlService.createHtmlOutputFromFile(names[i]);
-    } catch (e) {}
+    } catch (e) {
+      lastError = e;
+    }
   }
-  return HtmlService.createHtmlOutput('<h2>No HTML file found</h2><p>Add an HTML file named <b>Untitled</b> or <b>Index</b>.</p>');
+
+  var detail = lastError && lastError.message
+    ? String(lastError.message)
+    : 'Apps Script could not locate a matching HTML file.';
+  return HtmlService.createHtmlOutput(
+    '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">' +
+    '<style>body{margin:0;padding:28px;background:#080d16;color:#e4edf7;font:15px/1.6 system-ui}main{max-width:680px;margin:8vh auto;padding:26px;border:1px solid #29405e;border-radius:14px;background:#101b2b}h2{color:#ff8585}code{color:#3de0ff;overflow-wrap:anywhere}</style>' +
+    '</head><body><main><h2>No HTML file could be loaded</h2>' +
+    '<p>The launcher checked Untitled, Index, and Index(Google), including common capitalization and .html variants.</p>' +
+    '<p>Apps Script reported: <code>' + detail.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;') + '</code></p>' +
+    '<p>Make sure the HTML file is in this same Apps Script project and is named Untitled or Index.</p>' +
+    '</main></body></html>'
+  );
 }
 
 // Called by the launcher: returns the site's HTML as text
