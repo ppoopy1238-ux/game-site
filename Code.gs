@@ -1,5 +1,5 @@
 function appFile_() {
-  var names = ['untitled', 'Untitled', 'Index', 'index', 'Index(Google)'];
+  var names = ['Untitled', 'Index', 'index', 'Index(Google)'];
   for (var i = 0; i < names.length; i++) {
     try {
       return HtmlService.createHtmlOutputFromFile(names[i]);
