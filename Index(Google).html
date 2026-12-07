@@ -793,11 +793,14 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
 
   let activeGameUrl = "";
   let injectedHeadNodes = [];
+  let injectedGameScripts = [];
   let originalTitle = document.title;
 
   function clearInjectedGame() {
     injectedHeadNodes.forEach(node => node.remove());
     injectedHeadNodes = [];
+    injectedGameScripts.forEach(node => node.remove());
+    injectedGameScripts = [];
     $("emuPlayerContent").replaceChildren();
     $("emuPlayer").classList.remove("on");
     $("emuPlayerMessage").textContent = "";
@@ -827,6 +830,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
         script.textContent = source.textContent;
       }
       document.body.appendChild(script);
+      injectedGameScripts.push(script);
       if (!source.src) resolve();
     });
   }
