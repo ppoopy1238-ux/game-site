@@ -686,7 +686,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
 <section class="view" id="v-emulation">
   <div class="emuHeading">
     <div><div class="aiEyebrow"><span class="aiPulse"></span> SUBLEVEL PORTAL</div><h1 style="font-size:44px">Emulation</h1>
-    <p class="lead">Browser ports and emulated classics from the Slyr game-port collection. Games load from their original host, so Sublevel does not need to store their large files.</p></div>
+    <p class="lead">Browser ports and emulated classics hosted from your Slyr Games GitHub Pages fork. Each game loads from its own folder with its supporting files.</p></div>
     <div class="emuMark" aria-hidden="true">▣</div>
   </div>
   <div class="fbar"><input id="emuQ" type="search" placeholder="Search emulation games" aria-label="Search emulation games"></div>
@@ -699,18 +699,18 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
 <div id="emuPlayer" aria-label="Emulation game player">
   <div class="pbar">
     <h3 id="emuTitle">Emulation game</h3>
-    <a id="emuOpen" href="https://raw.githubusercontent.com/kalakaritzu/slyr/main/" target="_blank" rel="noopener noreferrer">Open in new tab</a>
+    <a id="emuOpen" href="https://ppoopy1238-ux.github.io/slyr-games/" target="_blank" rel="noopener noreferrer">Open in new tab</a>
     <button class="btn" id="emuFullscreen" type="button">Fullscreen</button>
     <button class="btn" id="emuClose" type="button">Close</button>
   </div>
-  <p id="emuNote">Loading the game from its original host…</p>
+  <p id="emuNote">Loading the game from your Slyr Games host…</p>
   <iframe id="emuFrame" title="Emulation game" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads allow-pointer-lock" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write" referrerpolicy="no-referrer"></iframe>
 </div>
 
 <script id="sublevel-emulation">
 (() => {
   const $ = id => document.getElementById(id);
-  const base = "https://raw.githubusercontent.com/kalakaritzu/slyr/main/";
+  const base = "https://ppoopy1238-ux.github.io/slyr-games/";
   const games = [
     ["BeamNG.drive","ports/beamng/index.html","Driving","Vehicle physics and sandbox driving"],
     ["Rocket League","ports/rocketleague/index.html","Driving","Arcade car-soccer action"],
@@ -792,7 +792,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
   function launch(game) {
     const destination = base + game.slug;
     $("emuTitle").textContent = game.name;
-    $("emuNote").textContent = "Loading directly from the Slyr game host. The game host still controls whether embedding is allowed.";
+    $("emuNote").textContent = "Loading from your Slyr Games GitHub Pages fork. If a game does not work embedded, use “Open in new tab”.";
     open.href = destination;
     frame.src = destination;
     player.classList.add("on");
