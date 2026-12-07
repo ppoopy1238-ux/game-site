@@ -1108,69 +1108,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
       d.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>Sublevel</title>'+
         '<style>html,body{margin:0;height:100%;overflow:hidden;background:#000}iframe{border:0;width:100%;height:100%}</style></head>'+
         '<body><iframe src="'+url.replace(/"/g,"&quot;")+'" allow="fullscreen; gamepad; autoplay"></iframe>
-<script id="sublevel-blob-wrapper">
-(function(){
-  const $ = id => document.getElementById(id);
-  const target = $("blobTarget"), result = $("blobResult"), preview = $("blobPreview");
-  const generate = $("blobGenerate"), copy = $("blobCopy"), open = $("blobOpen");
-  const full = $("blobFull"), clear = $("blobClear"), status = $("blobStatus");
-  if (!target || !result || !preview) return;
-  let blobUrl = "";
-  function revoke(){
-    if (blobUrl) URL.revokeObjectURL(blobUrl);
-    blobUrl = "";
-  }
-  function setReady(on){
-    copy.disabled = !on; open.disabled = !on; full.disabled = !on;
-  }
-  function makeWrapper(url){
-    const safeUrl = JSON.stringify(url).replace(/</g, "\\u003c").replace(/>/g, "\\u003e").replace(/&/g, "\\u0026");
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wrapped website</title><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}iframe{display:block;width:100%;height:100%;border:0}</style></head><body><iframe title="Wrapped website" src=' + "'" + url.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;") + "'" + ' allow="fullscreen; autoplay; clipboard-read; clipboard-write" allowfullscreen></iframe></body></html>';
-  }
-  generate.addEventListener("click", function(){
-    const raw = target.value.trim();
-    if (!raw) { status.textContent = "Enter a website URL first."; return; }
-    let parsed;
-    try { parsed = new URL(raw); } catch (_) { status.textContent = "That URL is not valid. Include https:// or http://."; return; }
-    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") {
-      status.textContent = "Only HTTP and HTTPS website links are supported.";
-      return;
-    }
-    revoke();
-    const blob = new Blob([makeWrapper(parsed.href)], {type:"text/html;charset=utf-8"});
-    blobUrl = URL.createObjectURL(blob);
-    result.value = blobUrl;
-    preview.src = blobUrl;
-    setReady(true);
-    status.textContent = "Blob wrapper generated. If the preview is blank, the destination may block iframe embedding.";
-  });
-  copy.addEventListener("click", async function(){
-    if (!blobUrl) return;
-    try {
-      await navigator.clipboard.writeText(blobUrl);
-      status.textContent = "Blob URL copied.";
-    } catch (_) {
-      result.focus(); result.select();
-      try { document.execCommand("copy"); status.textContent = "Blob URL copied."; }
-      catch (e) { status.textContent = "Copy was blocked. Select and copy the URL manually."; }
-    }
-  });
-  open.addEventListener("click", function(){ if (blobUrl) window.open(blobUrl, "_blank", "noopener"); });
-  full.addEventListener("click", function(){
-    if (!blobUrl) return;
-    const frame = preview;
-    if (frame.requestFullscreen) frame.requestFullscreen();
-    else status.textContent = "Fullscreen is not available in this browser.";
-  });
-  clear.addEventListener("click", function(){
-    revoke(); target.value = ""; result.value = ""; preview.src = "about:blank";
-    setReady(false); status.textContent = "Cleared. Enter another website URL.";
-  });
-  window.addEventListener("beforeunload", revoke);
-})();
-</script>
-
-</body></html>');
++'</body></html>');
       d.close();
       try{d.title=T.title;const l=d.createElement("link");l.rel="icon";l.href=T.icon;d.head.appendChild(l)}catch(e){}
       location.replace("https://www.google.com/");
@@ -2215,5 +2153,53 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
  $("compilerOpenTab").addEventListener("click",()=>{if(!runHtml)return;const w=window.open("about:blank","_blank");if(w){w.document.open();w.document.write(runHtml);w.document.close()}});
 })();
 </script>
+
+<script id="sublevel-blob-wrapper">
+(function(){
+  const $ = id => document.getElementById(id);
+  const target = $("blobTarget"), result = $("blobResult"), preview = $("blobPreview");
+  const generate = $("blobGenerate"), copy = $("blobCopy"), open = $("blobOpen");
+  const full = $("blobFull"), clear = $("blobClear"), status = $("blobStatus");
+  if (!target || !result || !preview) return;
+  let blobUrl = "";
+  function revoke(){ if (blobUrl) URL.revokeObjectURL(blobUrl); blobUrl = ""; }
+  function setReady(on){ copy.disabled = !on; open.disabled = !on; full.disabled = !on; }
+  function makeWrapper(url){
+    const escaped = url.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
+    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wrapped website</title><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}iframe{display:block;width:100%;height:100%;border:0}</style></head><body><iframe title="Wrapped website" src="' + escaped + '" allow="fullscreen; autoplay; clipboard-read; clipboard-write" allowfullscreen></iframe></body></html>';
+  }
+  generate.addEventListener("click", function(){
+    const raw = target.value.trim();
+    if (!raw) { status.textContent = "Enter a website URL first."; return; }
+    let parsed;
+    try { parsed = new URL(raw); } catch (_) { status.textContent = "That URL is not valid. Include https:// or http://."; return; }
+    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") { status.textContent = "Only HTTP and HTTPS website links are supported."; return; }
+    revoke();
+    blobUrl = URL.createObjectURL(new Blob([makeWrapper(parsed.href)], {type:"text/html;charset=utf-8"}));
+    result.value = blobUrl; preview.src = blobUrl; setReady(true);
+    status.textContent = "Blob wrapper generated. The destination may block iframe embedding.";
+  });
+  copy.addEventListener("click", async function(){
+    if (!blobUrl) return;
+    try { await navigator.clipboard.writeText(blobUrl); status.textContent = "Blob URL copied."; }
+    catch (_) {
+      result.focus(); result.select();
+      try { document.execCommand("copy"); status.textContent = "Blob URL copied."; }
+      catch (e) { status.textContent = "Copy was blocked. Select and copy the URL manually."; }
+    }
+  });
+  open.addEventListener("click", function(){ if (blobUrl) window.open(blobUrl, "_blank", "noopener"); });
+  full.addEventListener("click", function(){
+    if (preview.requestFullscreen) preview.requestFullscreen();
+    else status.textContent = "Fullscreen is not available in this browser.";
+  });
+  clear.addEventListener("click", function(){
+    revoke(); target.value = ""; result.value = ""; preview.src = "about:blank";
+    setReady(false); status.textContent = "Cleared. Enter another website URL.";
+  });
+  window.addEventListener("beforeunload", revoke);
+})();
+</script>
+
 </body>
 </html>
