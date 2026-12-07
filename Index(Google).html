@@ -802,7 +802,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
         String(game.name).replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch])) +
         "</title><style>html,body{margin:0;height:100%;background:#080d15;color:#e8eef7;font:16px system-ui;display:grid;place-items:center}</style></head><body>Loading game…</body></html>");
       gameTab.document.close();
-      const proxyUrl = worker.replace(/\\/$/, "") + "/browse?url=" +
+      const proxyUrl = worker.replace(/\/$/, "") + "/browse?url=" +
         encodeURIComponent(destination) +
         (window.sublevelToken ? "&token=" + encodeURIComponent(window.sublevelToken) : "");
       gameTab.location.replace(proxyUrl);
