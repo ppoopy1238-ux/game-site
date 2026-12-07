@@ -572,13 +572,6 @@ body::before{background:linear-gradient(transparent 50%,var(--scan) 50%)!importa
 @media(max-width:600px){.compilerEditor{min-height:260px}.compilerDrop .compilerTools{width:100%}.compilerTools button{flex:1}}
 
 
-/* Blob Wrapper */
-#v-blob .fbar{align-items:stretch}
-#v-blob #blobTarget,#v-blob #blobResult{background:var(--panel2);border:1px solid var(--line);color:var(--txt);border-radius:8px;padding:12px 14px;min-width:0}
-#v-blob #blobResult{width:100%;font-size:13px}
-#v-blob .pbar{border-bottom:1px solid var(--line)}
-@media(max-width:600px){#v-blob .fbar{flex-direction:column}#v-blob .fbar button{width:100%}}
-
 </style>
 <script>
 var store = window.store;
@@ -652,7 +645,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
   <button class="nav" data-v="games">Games</button>
   <button class="nav" data-v="emulation">Emulation</button>
   <button class="nav" data-v="compiler">HTML Compiler</button>
-  <button class="nav" data-v="blob">Blob Wrapper</button>
+  
   <button class="nav" data-v="entertainment">Entertainment</button>
   <button class="nav" data-v="chat">Chat</button>
   <button class="nav" data-v="ai">AI</button>
@@ -1023,31 +1016,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
 </section>
 
 
-<section class="view" id="v-blob">
-  <div class="aiEyebrow"><span class="aiPulse"></span> SUBLEVEL WEB TOOLS</div>
-  <h1 style="font-size:44px">Blob <span style="color:var(--a)">Wrapper</span></h1>
-  <p class="lead">Create a temporary blob: page that embeds a website in an iframe. The original address is not used as the viewer iframe's src, but it is still visible to browser inspection and network tools.</p>
-  <div class="sec" style="max-width:900px">
-    <label for="blobTarget">Website URL</label>
-    <div class="fbar"><input id="blobTarget" type="url" placeholder="https://example.com" autocomplete="url" style="flex:1;max-width:none"><button class="btn pri" id="blobGenerate" type="button">Generate Blob</button></div>
-    <p class="hint">Only HTTP and HTTPS websites are accepted. The destination must allow iframe embedding.</p>
-    <div class="btns" style="flex-wrap:wrap">
-      <button class="btn" id="blobCopy" type="button" disabled>Copy Blob URL</button>
-      <button class="btn" id="blobOpen" type="button" disabled>Open in new tab</button>
-      <button class="btn" id="blobFull" type="button" disabled>Fullscreen</button>
-      <button class="btn" id="blobClear" type="button">Clear</button>
-    </div>
-    <label for="blobResult">Generated Blob URL</label>
-    <input id="blobResult" type="text" readonly placeholder="Your generated blob URL will appear here">
-    <p class="hint" id="blobStatus" role="status" aria-live="polite">Ready. Paste a website URL to generate a wrapper.</p>
-  </div>
-  <h2>Preview</h2>
-  <div class="sec" style="padding:0;overflow:hidden">
-    <div class="pbar"><strong style="flex:1">Wrapped website</strong><span class="hint" style="margin:0">Temporary browser URL</span></div>
-    <iframe id="blobPreview" title="Blob-wrapped website preview" style="width:100%;height:min(70vh,720px);border:0;background:#000" allow="fullscreen; autoplay; clipboard-read; clipboard-write" allowfullscreen></iframe>
-  </div>
-  <p class="hint">Blob URLs are temporary and tied to the browser context that created them. Copying one does not make it a permanent shareable URL; it may not work in another tab, browser, device, or after the page is closed.</p>
-</section>
+
 
 </main>
 
@@ -2157,52 +2126,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
 })();
 </script>
 
-<script id="sublevel-blob-wrapper">
-(function(){
-  const $ = id => document.getElementById(id);
-  const target = $("blobTarget"), result = $("blobResult"), preview = $("blobPreview");
-  const generate = $("blobGenerate"), copy = $("blobCopy"), open = $("blobOpen");
-  const full = $("blobFull"), clear = $("blobClear"), status = $("blobStatus");
-  if (!target || !result || !preview) return;
-  let blobUrl = "";
-  function revoke(){ if (blobUrl) URL.revokeObjectURL(blobUrl); blobUrl = ""; }
-  function setReady(on){ copy.disabled = !on; open.disabled = !on; full.disabled = !on; }
-  function makeWrapper(url){
-    const escaped = url.replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;");
-    return '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wrapped website</title><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}iframe{display:block;width:100%;height:100%;border:0}</style></head><body><iframe title="Wrapped website" src="' + escaped + '" allow="fullscreen; autoplay; clipboard-read; clipboard-write" allowfullscreen></iframe></body></html>';
-  }
-  generate.addEventListener("click", function(){
-    const raw = target.value.trim();
-    if (!raw) { status.textContent = "Enter a website URL first."; return; }
-    let parsed;
-    try { parsed = new URL(raw); } catch (_) { status.textContent = "That URL is not valid. Include https:// or http://."; return; }
-    if (parsed.protocol !== "https:" && parsed.protocol !== "http:") { status.textContent = "Only HTTP and HTTPS website links are supported."; return; }
-    revoke();
-    blobUrl = URL.createObjectURL(new Blob([makeWrapper(parsed.href)], {type:"text/html;charset=utf-8"}));
-    result.value = blobUrl; preview.src = blobUrl; setReady(true);
-    status.textContent = "Blob wrapper generated. The destination may block iframe embedding.";
-  });
-  copy.addEventListener("click", async function(){
-    if (!blobUrl) return;
-    try { await navigator.clipboard.writeText(blobUrl); status.textContent = "Blob URL copied."; }
-    catch (_) {
-      result.focus(); result.select();
-      try { document.execCommand("copy"); status.textContent = "Blob URL copied."; }
-      catch (e) { status.textContent = "Copy was blocked. Select and copy the URL manually."; }
-    }
-  });
-  open.addEventListener("click", function(){ if (blobUrl) window.open(blobUrl, "_blank", "noopener"); });
-  full.addEventListener("click", function(){
-    if (preview.requestFullscreen) preview.requestFullscreen();
-    else status.textContent = "Fullscreen is not available in this browser.";
-  });
-  clear.addEventListener("click", function(){
-    revoke(); target.value = ""; result.value = ""; preview.src = "about:blank";
-    setReady(false); status.textContent = "Cleared. Enter another website URL.";
-  });
-  window.addEventListener("beforeunload", revoke);
-})();
-</script>
+
 
 </body>
 </html>
