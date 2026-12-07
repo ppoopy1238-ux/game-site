@@ -693,19 +693,10 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
   <div id="emuCats" class="chips"></div>
   <p id="emuCount" class="count"></p>
   <div id="emuGrid" class="row"></div>
-  <p class="hint">These are third-party hosted ports. Some games may refuse to run inside an embedded player; use “Open in new tab” if that happens.</p>
+  <p class="hint">Games open in a new blank tab and are loaded through your Cloudflare Worker as full pages. No iframe is used.</p>
 </section>
 
-<div id="emuPlayer" aria-label="Emulation game player">
-  <div class="pbar">
-    <h3 id="emuTitle">Emulation game</h3>
-    <a id="emuOpen" href="https://ppoopy1238-ux.github.io/slyr-games/" target="_blank" rel="noopener noreferrer">Open in new tab</a>
-    <button class="btn" id="emuFullscreen" type="button">Fullscreen</button>
-    <button class="btn" id="emuClose" type="button">Close</button>
-  </div>
-  <p id="emuNote">Loading the game from your Slyr Games host…</p>
-  <iframe id="emuFrame" title="Emulation game" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-downloads allow-pointer-lock" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write" referrerpolicy="no-referrer"></iframe>
-</div>
+<!-- Games launch in a separate about:blank tab, then load through the Cloudflare Worker as a top-level page. No game iframe is used. -->
 
 <script id="sublevel-emulation">
 (() => {
@@ -754,7 +745,6 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
   const categories = ["All", ...new Set(games.map(g => g.category))];
   let activeCategory = "All";
   const grid = $("emuGrid"), cats = $("emuCats"), query = $("emuQ");
-  const frame = $("emuFrame"), player = $("emuPlayer"), open = $("emuOpen");
 
   function render() {
     const q = (query.value || "").trim().toLowerCase();
@@ -790,30 +780,39 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
   }
 
   function launch(game) {
-    const destination = base + game.slug;
-    $("emuTitle").textContent = game.name;
-    $("emuNote").textContent = "Loading from your Slyr Games GitHub Pages fork. If a game does not work embedded, use “Open in new tab”.";
-    open.href = destination;
-    frame.src = destination;
-    player.classList.add("on");
-    document.body.style.overflow = "hidden";
-  }
+    const destination = new URL(game.slug, base).href;
+    const worker = typeof window.workerBase === "function" ? window.workerBase() : "";
+    if (!worker) {
+      alert("Set your Cloudflare Worker URL in Sublevel Settings before launching games.");
+      return;
+    }
 
-  function close() {
-    player.classList.remove("on");
-    frame.src = "about:blank";
-    open.removeAttribute("href");
-    document.body.style.overflow = "";
+    // Open synchronously during the click so popup blockers allow it.
+    // The blank tab is then navigated to the Worker proxy, which serves the
+    // game as the top-level document rather than embedding it in an iframe.
+    const gameTab = window.open("about:blank", "_blank");
+    if (!gameTab) {
+      alert("Your browser blocked the game tab. Allow pop-ups for your Sublevel site and try again.");
+      return;
+    }
+
+    try {
+      gameTab.document.open();
+      gameTab.document.write("<!doctype html><html><head><meta charset='utf-8'><title>Loading " +
+        String(game.name).replace(/[&<>"]/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch])) +
+        "</title><style>html,body{margin:0;height:100%;background:#080d15;color:#e8eef7;font:16px system-ui;display:grid;place-items:center}</style></head><body>Loading game…</body></html>");
+      gameTab.document.close();
+      const proxyUrl = worker.replace(/\\/$/, "") + "/browse?url=" +
+        encodeURIComponent(destination) +
+        (window.sublevelToken ? "&token=" + encodeURIComponent(window.sublevelToken) : "");
+      gameTab.location.replace(proxyUrl);
+    } catch (error) {
+      try { gameTab.close(); } catch (_) {}
+      alert("Could not open the game: " + (error.message || "Unknown error"));
+    }
   }
 
   query.addEventListener("input", render);
-  $("emuClose").addEventListener("click", close);
-  $("emuFullscreen").addEventListener("click", () => {
-    if (frame.requestFullscreen) frame.requestFullscreen();
-  });
-  document.addEventListener("keydown", event => {
-    if (event.key === "Escape" && player.classList.contains("on") && !document.fullscreenElement) close();
-  });
   render();
 })();
 </script>
