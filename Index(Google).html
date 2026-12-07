@@ -783,7 +783,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
 
     // Load the game as the top-level page in this same tab.
     // This avoids both iframes and pop-up tabs. Browser Back returns to Sublevel.
-    const proxyUrl = worker.replace(/\\/$/, "") + "/browse?url=" +
+    const proxyUrl = worker.replace(new RegExp("/+$"), "") + "/browse?url=" +
       encodeURIComponent(destination) +
       (window.sublevelToken ? "&token=" + encodeURIComponent(window.sublevelToken) : "");
 
