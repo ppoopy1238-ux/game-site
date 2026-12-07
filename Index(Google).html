@@ -795,12 +795,30 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
   let injectedHeadNodes = [];
   let injectedGameScripts = [];
   let originalTitle = document.title;
+  let loadGeneration = 0;
+  let gameFetchController = null;
+
+  function isCurrentLoad(generation) {
+    return generation === loadGeneration && $("emuPlayer").classList.contains("on");
+  }
 
   function clearInjectedGame() {
+    // Invalidate the current load before removing anything. Any pending async
+    // continuation will see that it is stale and stop before adding more code.
+    loadGeneration++;
+    if (gameFetchController) {
+      gameFetchController.abort();
+      gameFetchController = null;
+    }
+
+    injectedGameScripts.forEach(node => {
+      node.onload = null;
+      node.onerror = null;
+      node.remove();
+    });
+    injectedGameScripts = [];
     injectedHeadNodes.forEach(node => node.remove());
     injectedHeadNodes = [];
-    injectedGameScripts.forEach(node => node.remove());
-    injectedGameScripts = [];
     $("emuPlayerContent").replaceChildren();
     $("emuPlayer").classList.remove("on");
     $("emuPlayerMessage").textContent = "";
@@ -809,37 +827,64 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
     document.title = originalTitle;
   }
 
-  function addHeadNode(node) {
+  function addHeadNode(node, generation) {
+    if (!isCurrentLoad(generation)) return null;
     document.head.appendChild(node);
     injectedHeadNodes.push(node);
     return node;
   }
 
-  function loadGameScript(source, gameUrl) {
+  function loadGameScript(source, gameUrl, generation) {
     return new Promise((resolve, reject) => {
+      if (!isCurrentLoad(generation)) {
+        resolve(false);
+        return;
+      }
+
       const script = document.createElement("script");
       for (const attr of source.attributes) {
         if (attr.name === "src") continue;
         script.setAttribute(attr.name, attr.value);
       }
+
+      let settled = false;
+      const finish = (error) => {
+        if (settled) return;
+        settled = true;
+        script.onload = null;
+        script.onerror = null;
+        if (error) reject(error);
+        else resolve(true);
+      };
+
       if (source.src) {
         script.src = new URL(source.getAttribute("src"), gameUrl).href;
-        script.onload = resolve;
-        script.onerror = () => reject(new Error("Could not load script: " + script.src));
+        script.onload = () => finish();
+        script.onerror = () => finish(new Error("Could not load script: " + script.src));
       } else {
         script.textContent = source.textContent;
       }
+
+      if (!isCurrentLoad(generation)) {
+        finish();
+        return;
+      }
+
       document.body.appendChild(script);
       injectedGameScripts.push(script);
-      if (!source.src) resolve();
+      if (!source.src) finish();
     });
   }
 
   async function launch(game) {
+    // Starting another game also safely cancels any previous game load.
+    clearInjectedGame();
+    const generation = loadGeneration;
     const gameUrl = new URL(game.slug, base).href;
     const player = $("emuPlayer");
     const content = $("emuPlayerContent");
     const message = $("emuPlayerMessage");
+
     $("emuPlayerTitle").textContent = game.name;
     originalTitle = document.title;
     activeGameUrl = gameUrl;
@@ -847,10 +892,19 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
     message.textContent = "Loading " + game.name + "…";
     content.replaceChildren();
 
+    gameFetchController = new AbortController();
+
     try {
-      const response = await fetch(gameUrl, { mode: "cors", credentials: "omit" });
+      const response = await fetch(gameUrl, {
+        mode: "cors",
+        credentials: "omit",
+        signal: gameFetchController.signal
+      });
+      if (!isCurrentLoad(generation)) return;
       if (!response.ok) throw new Error("GitHub Pages returned HTTP " + response.status);
+
       const html = await response.text();
+      if (!isCurrentLoad(generation)) return;
       const parsed = new DOMParser().parseFromString(html, "text/html");
 
       // Make relative game resources resolve against the game's GitHub Pages URL.
@@ -860,23 +914,33 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
       injectedHeadNodes.push(baseTag);
 
       parsed.head.querySelectorAll("link[rel~='stylesheet'], style").forEach(source => {
+        if (!isCurrentLoad(generation)) return;
         const node = source.cloneNode(true);
         if (node.tagName === "LINK") node.href = new URL(source.getAttribute("href"), gameUrl).href;
-        addHeadNode(node);
+        addHeadNode(node, generation);
       });
 
+      if (!isCurrentLoad(generation)) return;
       content.replaceChildren(...Array.from(parsed.body.childNodes).map(node => node.cloneNode(true)));
       message.textContent = "";
 
       const scripts = Array.from(parsed.querySelectorAll("script"));
       for (const source of scripts) {
-        await loadGameScript(source, gameUrl);
+        if (!isCurrentLoad(generation)) return;
+        await loadGameScript(source, gameUrl, generation);
+        if (!isCurrentLoad(generation)) return;
       }
+
       document.title = game.name + " · Sublevel";
+      message.textContent = "";
     } catch (error) {
+      // Closing the player intentionally aborts the load; don't show it as a failure.
+      if (!isCurrentLoad(generation) || error.name === "AbortError") return;
       message.textContent = "Could not load this game: " + (error.message || "Unknown error") +
         ". This game may require browser features that cannot run inside a non-iframe player.";
       console.error("Sublevel emulation loader:", error);
+    } finally {
+      if (generation === loadGeneration) gameFetchController = null;
     }
   }
 
