@@ -718,6 +718,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
 (() => {
   const $ = id => document.getElementById(id);
   const base = "https://slyr.pages.dev/ports/";
+  let activeBlobUrl = "";
   const games = [
     ["BeamNG.drive","beamng","Driving","Vehicle physics and sandbox driving"],
     ["Rocket League","rocketleague","Driving","Arcade car-soccer action"],
@@ -763,6 +764,22 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
   let activeCategory = "All";
   const grid = $("emuGrid"), cats = $("emuCats"), query = $("emuQ");
   const frame = $("emuFrame"), player = $("emuPlayer"), open = $("emuOpen");
+
+  function makeBlobWrapper(destination) {
+    const safeUrl = destination.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
+    const html = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sublevel Game</title><style>html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000}iframe{display:block;width:100%;height:100%;border:0}</style></head><body><iframe title="Emulated game" src="' + safeUrl + '" allow="fullscreen; autoplay; gamepad; clipboard-read; clipboard-write" allowfullscreen></iframe></body></html>';
+    return URL.createObjectURL(new Blob([html], {type:"text/html;charset=utf-8"}));
+  }
+
+  function releaseBlob() {
+    frame.src = "about:blank";
+    if (activeBlobUrl) {
+      const oldUrl = activeBlobUrl;
+      activeBlobUrl = "";
+      window.setTimeout(() => URL.revokeObjectURL(oldUrl), 1200);
+    }
+  }
+
   function render() {
     const q = (query.value || "").trim().toLowerCase();
     const filtered = games.filter(g =>
@@ -795,20 +812,26 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
       cats.appendChild(chip);
     });
   }
+
   function launch(game) {
-    const url = base + (game.slug.endsWith(".html") ? game.slug : game.slug + "/");
+    const destination = base + (game.slug.endsWith(".html") ? game.slug : game.slug + "/");
+    releaseBlob();
+    activeBlobUrl = makeBlobWrapper(destination);
     $("emuTitle").textContent = game.name;
-    $("emuNote").textContent = "Loading from Slyr's hosted port. If the frame stays blank, use Open in new tab; the host may block embedding.";
-    open.href = url;
-    frame.src = url;
+    $("emuNote").textContent = "Opening the game through a temporary Blob URL. The game itself is still fetched from its original host; some hosts may block iframe embedding.";
+    open.href = activeBlobUrl;
+    frame.src = activeBlobUrl;
     player.classList.add("on");
     document.body.style.overflow = "hidden";
   }
+
   function close() {
     player.classList.remove("on");
-    frame.src = "about:blank";
+    releaseBlob();
+    open.removeAttribute("href");
     document.body.style.overflow = "";
   }
+
   query.addEventListener("input", render);
   $("emuClose").addEventListener("click", close);
   $("emuFullscreen").addEventListener("click", () => {
@@ -816,6 +839,9 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
   });
   document.addEventListener("keydown", event => {
     if (event.key === "Escape" && player.classList.contains("on") && !document.fullscreenElement) close();
+  });
+  window.addEventListener("beforeunload", () => {
+    if (activeBlobUrl) URL.revokeObjectURL(activeBlobUrl);
   });
   render();
 })();
