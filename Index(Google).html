@@ -735,7 +735,15 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
 (() => {
   const $ = id => document.getElementById(id);
   const base = "https://ppoopy1238-ux.github.io/slyr-games/";
-  const games = [
+  const owner = "ppoopy1238-ux";
+  const repo = "slyr-games";
+  const branch = "main";
+  const treeUrl = "https://api.github.com/repos/" + owner + "/" + repo + "/git/trees/" + branch + "?recursive=1";
+  const rawBase = "https://raw.githubusercontent.com/" + owner + "/" + repo + "/" + branch + "/";
+  const pagesBase = "https://" + owner + ".github.io/" + repo + "/";
+  const maxGameBytes = 150 * 1024 * 1024;
+  const maxGameFiles = 350;
+  const known = [
     ["BeamNG.drive","ports/beamng/index.html","Driving","Vehicle physics and sandbox driving"],
     ["Rocket League","ports/rocketleague/index.html","Driving","Arcade car-soccer action"],
     ["Clustertruck","ports/clustertruck/index.html","Driving","Wild first-person truck platforming"],
@@ -743,7 +751,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
     ["Totally Accurate Battle Simulator","ports/tabs/index.html","Simulation","Wobbly physics battle simulator"],
     ["People Playground","ports/peopleplayground/index.html","Simulation","Physics sandbox"],
     ["Spore","ports/spore.html","Simulation","Creature evolution and simulation"],
-    ["Kerbal Space Program","ports/kerbal.html","Simulation","Spaceflight sandbox port"],
+    ["Kerbal Space Program","ports/kerbal.html","Simulation","Spaceflight sandbox"],
     ["Half-Life","ports/halflife/index.html","Action","Classic first-person sci-fi shooter"],
     ["Half-Life 2","ports/halflife2/index.html","Action","Story-driven physics shooter"],
     ["Portal","ports/portal/index.html","Action","First-person portal puzzle game"],
@@ -774,206 +782,371 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
     ["Octodad","ports/octodad/index.html","Party","Physics comedy adventure"],
     ["Postal","ports/postal.html","Action","Top-down action port"],
     ["Ravenfield","ports/ravenfield/index.html","Action","Sandbox battle game"]
-  ].map(([name,slug,category,description]) => ({name,slug,category,description}));
-  const categories = ["All", ...new Set(games.map(g => g.category))];
-  let activeCategory = "All";
+  ];
+  const knownByPath = new Map(known.map(item => [item[1].toLowerCase(), item]));
   const grid = $("emuGrid"), cats = $("emuCats"), query = $("emuQ");
+  const player = $("emuPlayer"), content = $("emuPlayerContent"), message = $("emuPlayerMessage");
+  const playerStyle = document.createElement("style");
+  playerStyle.textContent = "#emuPlayerContent{display:flex;flex-direction:column;min-height:0}#emuPlayerContent iframe{display:block;flex:1;width:100%;height:100%;min-height:0;border:0;background:#000}";
+  document.head.appendChild(playerStyle);
 
+  let allFiles = [];
+  let games = [];
+  let activeCategory = "All";
+  let activeZipBlob = null;
+  let activeZipName = "";
+  let objectUrls = [];
+  let loadGeneration = 0;
+  let gameFetchController = null;
+  let zipLibraryPromise = null;
+  let treePromise = null;
+  let originalTitle = document.title;
+
+  function setCount(text) { $("emuCount").textContent = text; }
+  function slugTitle(path) {
+    const name = path.split("/").pop().replace(/\.html?$/i, "");
+    return name.replace(/[-_]+/g, " ").replace(/\b[a-z]/g, c => c.toUpperCase());
+  }
+  function encodePath(path) {
+    return path.split("/").map(part => encodeURIComponent(part)).join("/");
+  }
+  function loadZipLibrary() {
+    if (window.JSZip) return Promise.resolve(window.JSZip);
+    if (zipLibraryPromise) return zipLibraryPromise;
+    zipLibraryPromise = new Promise((resolve, reject) => {
+      const script = document.createElement("script");
+      script.src = "https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js";
+      script.async = true;
+      script.onload = () => window.JSZip ? resolve(window.JSZip) : reject(new Error("ZIP library did not initialize."));
+      script.onerror = () => { zipLibraryPromise = null; reject(new Error("Could not load the ZIP library. Check your connection or CDN access.")); };
+      document.head.appendChild(script);
+    });
+    return zipLibraryPromise;
+  }
+  async function loadCatalog() {
+    if (treePromise) return treePromise;
+    treePromise = (async () => {
+      setCount("Connecting to the Slyr Games repository…");
+      const response = await fetch(treeUrl, {
+        headers: { "Accept": "application/vnd.github+json" },
+        cache: "no-store"
+      });
+      if (!response.ok) throw new Error("GitHub repository request failed (HTTP " + response.status + ").");
+      const data = await response.json();
+      if (data.truncated) throw new Error("GitHub returned an incomplete game list.");
+      allFiles = (data.tree || []).filter(item => item.type === "blob" && item.path.startsWith("ports/"));
+      const byPath = new Map(allFiles.map(file => [file.path.toLowerCase(), file]));
+      const entries = new Map();
+      allFiles.forEach(file => {
+        const path = file.path;
+        if (/^ports\/[^/]+\.html?$/i.test(path)) {
+          entries.set(path.toLowerCase(), { entryPath: path, folder: "" });
+        } else if (/^ports\/[^/]+\/index\.html?$/i.test(path)) {
+          const folder = path.slice(0, path.lastIndexOf("/"));
+          entries.set(path.toLowerCase(), { entryPath: path, folder: folder });
+        }
+      });
+      games = Array.from(entries.values()).filter(item => byPath.has(item.entryPath.toLowerCase())).map(item => {
+        const meta = knownByPath.get(item.entryPath.toLowerCase());
+        const title = meta ? meta[0] : slugTitle(item.entryPath);
+        return {
+          name: title,
+          slug: item.entryPath,
+          folder: item.folder,
+          category: meta ? meta[2] : "Community ports",
+          description: meta ? meta[3] : "Browser game from the Slyr Games repository."
+        };
+      }).sort((a, b) => a.name.localeCompare(b.name));
+      if (!games.length) throw new Error("No playable HTML games were found in the repository's ports folder.");
+      render();
+      setCount(games.length + " games found in Slyr Games · Select a game to package and launch it.");
+      return games;
+    })().catch(error => {
+      treePromise = null;
+      setCount("Could not load the game list: " + (error.message || error));
+      throw error;
+    });
+    return treePromise;
+  }
   function render() {
     const q = (query.value || "").trim().toLowerCase();
-    const filtered = games.filter(g =>
-      (activeCategory === "All" || g.category === activeCategory) &&
-      (!q || (g.name + " " + g.description + " " + g.category).toLowerCase().includes(q))
+    const categories = ["All", ...new Set(games.map(game => game.category))];
+    if (!categories.includes(activeCategory)) activeCategory = "All";
+    const filtered = games.filter(game =>
+      (activeCategory === "All" || game.category === activeCategory) &&
+      (!q || (game.name + " " + game.description + " " + game.category).toLowerCase().includes(q))
     );
     grid.replaceChildren();
-    filtered.forEach(g => {
+    filtered.forEach(game => {
       const card = document.createElement("button");
-      card.type = "button"; card.className = "emuCard";
-      const title = document.createElement("strong"); title.textContent = g.name;
-      const desc = document.createElement("span"); desc.textContent = g.description;
-      const tag = document.createElement("small"); tag.textContent = "PLAY  ↗  ·  " + g.category;
+      card.type = "button";
+      card.className = "emuCard";
+      const title = document.createElement("strong");
+      title.textContent = game.name;
+      const desc = document.createElement("span");
+      desc.textContent = game.description;
+      const tag = document.createElement("small");
+      tag.textContent = "LOAD ZIP  ·  " + game.category;
       card.append(title, desc, tag);
-      card.addEventListener("click", () => launch(g));
+      card.addEventListener("click", () => launch(game));
       grid.appendChild(card);
     });
-    $("emuCount").textContent = filtered.length + " games shown · " + games.length + " curated ports";
     if (!filtered.length) {
-      const empty = document.createElement("div"); empty.className = "empty";
+      const empty = document.createElement("div");
+      empty.className = "empty";
       empty.textContent = "No games match. Try another search or category.";
       grid.appendChild(empty);
     }
     cats.replaceChildren();
     categories.forEach(category => {
       const chip = document.createElement("button");
-      chip.type = "button"; chip.className = "chip" + (category === activeCategory ? " on" : "");
+      chip.type = "button";
+      chip.className = "chip" + (category === activeCategory ? " on" : "");
       chip.textContent = category;
       chip.addEventListener("click", () => { activeCategory = category; render(); });
       cats.appendChild(chip);
     });
   }
-
-  let activeGameUrl = "";
-  let injectedHeadNodes = [];
-  let injectedGameScripts = [];
-  let originalTitle = document.title;
-  let loadGeneration = 0;
-  let gameFetchController = null;
-
   function isCurrentLoad(generation) {
-    return generation === loadGeneration && $("emuPlayer").classList.contains("on");
+    return generation === loadGeneration && player.classList.contains("on");
   }
-
-  function clearInjectedGame() {
-    // Invalidate the current load before removing anything. Any pending async
-    // continuation will see that it is stale and stop before adding more code.
+  function revokeGameUrls() {
+    objectUrls.forEach(url => URL.revokeObjectURL(url));
+    objectUrls = [];
+  }
+  function clearGame() {
     loadGeneration++;
     if (gameFetchController) {
       gameFetchController.abort();
       gameFetchController = null;
     }
-
-    injectedGameScripts.forEach(node => {
-      node.onload = null;
-      node.onerror = null;
-      node.remove();
-    });
-    injectedGameScripts = [];
-    injectedHeadNodes.forEach(node => node.remove());
-    injectedHeadNodes = [];
-    $("emuPlayerContent").replaceChildren();
-    $("emuPlayer").classList.remove("on");
-    $("emuPlayerMessage").textContent = "";
+    revokeGameUrls();
+    content.replaceChildren();
+    player.classList.remove("on");
+    message.textContent = "";
     $("emuPlayerTitle").textContent = "";
-    activeGameUrl = "";
+    activeZipBlob = null;
+    activeZipName = "";
     document.title = originalTitle;
   }
-
-  function addHeadNode(node, generation) {
-    if (!isCurrentLoad(generation)) return null;
-    document.head.appendChild(node);
-    injectedHeadNodes.push(node);
-    return node;
-  }
-
-  function loadGameScript(source, gameUrl, generation) {
-    return new Promise((resolve, reject) => {
-      if (!isCurrentLoad(generation)) {
-        resolve(false);
-        return;
-      }
-
-      const script = document.createElement("script");
-      for (const attr of source.attributes) {
-        if (attr.name === "src") continue;
-        script.setAttribute(attr.name, attr.value);
-      }
-
-      let settled = false;
-      const finish = (error) => {
-        if (settled) return;
-        settled = true;
-        script.onload = null;
-        script.onerror = null;
-        if (error) reject(error);
-        else resolve(true);
-      };
-
-      if (source.src) {
-        script.src = new URL(source.getAttribute("src"), gameUrl).href;
-        script.onload = () => finish();
-        script.onerror = () => finish(new Error("Could not load script: " + script.src));
-      } else {
-        script.textContent = source.textContent;
-      }
-
-      if (!isCurrentLoad(generation)) {
-        finish();
-        return;
-      }
-
-      document.body.appendChild(script);
-      injectedGameScripts.push(script);
-      if (!source.src) finish();
+  function resolveLocalPath(reference, fromPath) {
+    const ref = String(reference || "").trim();
+    if (!ref || /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(ref)) return "";
+    const clean = ref.split("#")[0].split("?")[0];
+    if (!clean) return "";
+    const baseParts = fromPath.split("/");
+    baseParts.pop();
+    const parts = clean.startsWith("/") ? [] : baseParts;
+    clean.replace(/\\/g, "/").split("/").forEach(part => {
+      if (!part || part === ".") return;
+      if (part === "..") parts.pop();
+      else parts.push(part);
     });
+    return parts.join("/");
+  }
+  function mimeType(path) {
+    const ext = (path.split(".").pop() || "").toLowerCase();
+    const types = {
+      html:"text/html", htm:"text/html", css:"text/css", js:"text/javascript", mjs:"text/javascript",
+      json:"application/json", txt:"text/plain", xml:"application/xml", svg:"image/svg+xml",
+      png:"image/png", jpg:"image/jpeg", jpeg:"image/jpeg", gif:"image/gif", webp:"image/webp",
+      ico:"image/x-icon", mp3:"audio/mpeg", wav:"audio/wav", ogg:"audio/ogg", mp4:"video/mp4",
+      webm:"video/webm", wasm:"application/wasm", woff:"font/woff", woff2:"font/woff2",
+      ttf:"font/ttf", otf:"font/otf"
+    };
+    return types[ext] || "application/octet-stream";
+  }
+  function cssWithBlobAssets(css, cssPath, urls) {
+    return css.replace(/url\(\s*(['"]?)(?!data:|https?:|blob:|\/\/|#)([^)'"]+)\1\s*\)/gi, (all, quote, reference) => {
+      const resolved = resolveLocalPath(reference, cssPath);
+      const blobUrl = urls.get(resolved.toLowerCase());
+      return blobUrl ? "url('" + blobUrl + "')" : all;
+    });
+  }
+  async function packageAndRun(game, generation) {
+    const JSZip = await loadZipLibrary();
+    if (!isCurrentLoad(generation)) return;
+    const gameFiles = allFiles.filter(file =>
+      game.folder ? file.path.startsWith(game.folder + "/") : file.path === game.slug
+    );
+    if (!gameFiles.some(file => file.path.toLowerCase() === game.slug.toLowerCase())) {
+      throw new Error("The game's HTML start file is missing from the repository.");
+    }
+    if (gameFiles.length > maxGameFiles) {
+      throw new Error("This game contains " + gameFiles.length + " files. The browser ZIP loader is limited to " + maxGameFiles + " files per game.");
+    }
+    const estimatedBytes = gameFiles.reduce((sum, file) => sum + (file.size || 0), 0);
+    if (estimatedBytes > maxGameBytes) {
+      throw new Error("This game's files are about " + Math.round(estimatedBytes / 1024 / 1024) + " MB. The in-browser loader limit is 150 MB to protect memory.");
+    }
+
+    const zip = new JSZip();
+    let completed = 0;
+    let downloadedBytes = 0;
+    let cursor = 0;
+    const prefix = game.folder ? game.folder + "/" : "ports/";
+    const workers = Array.from({ length: Math.min(4, gameFiles.length) }, async () => {
+      while (true) {
+        const index = cursor++;
+        if (index >= gameFiles.length) return;
+        if (!isCurrentLoad(generation)) return;
+        const file = gameFiles[index];
+        const response = await fetch(rawBase + encodePath(file.path), {
+          signal: gameFetchController.signal,
+          credentials: "omit"
+        });
+        if (!response.ok) throw new Error("Could not download " + file.path + " (HTTP " + response.status + ").");
+        const bytes = await response.arrayBuffer();
+        downloadedBytes += bytes.byteLength;
+        if (downloadedBytes > maxGameBytes) throw new Error("The downloaded game exceeded the 150 MB browser limit.");
+        const relative = game.folder ? file.path.slice(prefix.length) : file.path.slice(prefix.length);
+        zip.file(relative, bytes);
+        completed++;
+        message.textContent = "Downloading game files… " + completed + "/" + gameFiles.length;
+      }
+    });
+    await Promise.all(workers);
+    if (!isCurrentLoad(generation)) return;
+
+    message.textContent = "Building the game ZIP…";
+    const zipBlob = await zip.generateAsync({ type: "blob", compression: "STORE" }, progress => {
+      if (isCurrentLoad(generation)) message.textContent = "Building game ZIP… " + Math.round(progress.percent) + "%";
+    });
+    if (!isCurrentLoad(generation)) return;
+    activeZipBlob = zipBlob;
+    activeZipName = game.name.replace(/[^a-z0-9_-]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() + ".zip";
+
+    message.textContent = "Extracting ZIP and preparing the HTML run file…";
+    const extracted = await JSZip.loadAsync(zipBlob);
+    if (!isCurrentLoad(generation)) return;
+    const urls = new Map();
+    const zipEntries = Object.keys(extracted.files).filter(name => !extracted.files[name].dir);
+    for (let i = 0; i < zipEntries.length; i++) {
+      if (!isCurrentLoad(generation)) return;
+      const path = zipEntries[i];
+      const blob = await extracted.files[path].async("blob");
+      const typedBlob = new Blob([blob], { type: mimeType(path) });
+      const url = URL.createObjectURL(typedBlob);
+      objectUrls.push(url);
+      urls.set(path.toLowerCase(), url);
+    }
+
+    const entryName = game.folder ? game.slug.slice(prefix.length) : game.slug.slice(prefix.length);
+    const htmlFile = extracted.file(entryName);
+    if (!htmlFile) throw new Error("The HTML run file could not be found inside the generated ZIP.");
+    let html = await htmlFile.async("text");
+    const parsed = new DOMParser().parseFromString(html, "text/html");
+    let head = parsed.head;
+    if (!head) {
+      head = parsed.createElement("head");
+      parsed.documentElement.insertBefore(head, parsed.documentElement.firstChild);
+    }
+    const baseTag = parsed.createElement("base");
+    const pagesPath = game.folder ? game.folder + "/" : "ports/";
+    baseTag.href = pagesBase + pagesPath;
+    head.insertBefore(baseTag, head.firstChild);
+
+    const stylesheets = Array.from(parsed.querySelectorAll('link[rel~="stylesheet"][href]'));
+    for (const link of stylesheets) {
+      const href = link.getAttribute("href");
+      const path = resolveLocalPath(href, entryName);
+      const blobUrl = urls.get(path.toLowerCase());
+      if (blobUrl) {
+        const cssText = await extracted.file(path).async("text");
+        const style = parsed.createElement("style");
+        style.textContent = cssWithBlobAssets(cssText, path, urls);
+        link.replaceWith(style);
+      } else if (!/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(href)) {
+        link.href = new URL(href, baseTag.href).href;
+      }
+    }
+
+    parsed.querySelectorAll("style").forEach(style => {
+      style.textContent = cssWithBlobAssets(style.textContent, entryName, urls);
+    });
+    parsed.querySelectorAll("[style]").forEach(element => {
+      element.setAttribute("style", cssWithBlobAssets(element.getAttribute("style"), entryName, urls));
+    });
+
+    parsed.querySelectorAll("[src], [href], [poster], [data]").forEach(element => {
+      const attr = element.hasAttribute("src") ? "src" :
+        element.hasAttribute("poster") ? "poster" :
+        element.hasAttribute("data") ? "data" : "href";
+      const reference = element.getAttribute(attr);
+      const path = resolveLocalPath(reference, entryName);
+      const blobUrl = urls.get(path.toLowerCase());
+      if (blobUrl) element.setAttribute(attr, blobUrl);
+      else if (reference && !/^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i.test(reference)) {
+        element.setAttribute(attr, new URL(reference, baseTag.href).href);
+      }
+    });
+
+    parsed.querySelectorAll("script[src]").forEach(script => {
+      const reference = script.getAttribute("src");
+      const path = resolveLocalPath(reference, entryName);
+      const blobUrl = urls.get(path.toLowerCase());
+      if (blobUrl && script.type !== "module") script.src = blobUrl;
+      else if (reference && !/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(reference)) script.src = new URL(reference, baseTag.href).href;
+    });
+
+    const frame = document.createElement("iframe");
+    frame.title = game.name + " game";
+    frame.setAttribute("sandbox", "allow-scripts allow-forms allow-modals allow-popups allow-pointer-lock");
+    frame.setAttribute("allow", "autoplay; fullscreen; gamepad; clipboard-read; clipboard-write; pointer-lock");
+    frame.srcdoc = "<!doctype html>\n" + parsed.documentElement.outerHTML;
+    content.replaceChildren(frame);
+    message.textContent = "";
+    document.title = game.name + " · Sublevel";
+    setCount(game.name + " loaded from a generated ZIP · " + gameFiles.length + " files packaged.");
   }
 
   async function launch(game) {
-    // Starting another game also safely cancels any previous game load.
-    clearInjectedGame();
+    clearGame();
     const generation = loadGeneration;
-    const gameUrl = new URL(game.slug, base).href;
-    const player = $("emuPlayer");
-    const content = $("emuPlayerContent");
-    const message = $("emuPlayerMessage");
-
-    $("emuPlayerTitle").textContent = game.name;
     originalTitle = document.title;
-    activeGameUrl = gameUrl;
+    $("emuPlayerTitle").textContent = game.name;
     player.classList.add("on");
-    message.textContent = "Loading " + game.name + "…";
+    message.textContent = "Preparing " + game.name + "…";
     content.replaceChildren();
-
     gameFetchController = new AbortController();
-
     try {
-      const response = await fetch(gameUrl, {
-        mode: "cors",
-        credentials: "omit",
-        signal: gameFetchController.signal
-      });
-      if (!isCurrentLoad(generation)) return;
-      if (!response.ok) throw new Error("GitHub Pages returned HTTP " + response.status);
-
-      const html = await response.text();
-      if (!isCurrentLoad(generation)) return;
-      const parsed = new DOMParser().parseFromString(html, "text/html");
-
-      // Make relative game resources resolve against the game's GitHub Pages URL.
-      const baseTag = document.createElement("base");
-      baseTag.href = gameUrl;
-      document.head.insertBefore(baseTag, document.head.firstChild);
-      injectedHeadNodes.push(baseTag);
-
-      parsed.head.querySelectorAll("link[rel~='stylesheet'], style").forEach(source => {
-        if (!isCurrentLoad(generation)) return;
-        const node = source.cloneNode(true);
-        if (node.tagName === "LINK") node.href = new URL(source.getAttribute("href"), gameUrl).href;
-        addHeadNode(node, generation);
-      });
-
-      if (!isCurrentLoad(generation)) return;
-      content.replaceChildren(...Array.from(parsed.body.childNodes).map(node => node.cloneNode(true)));
-      message.textContent = "";
-
-      const scripts = Array.from(parsed.querySelectorAll("script"));
-      for (const source of scripts) {
-        if (!isCurrentLoad(generation)) return;
-        await loadGameScript(source, gameUrl, generation);
-        if (!isCurrentLoad(generation)) return;
-      }
-
-      document.title = game.name + " · Sublevel";
-      message.textContent = "";
+      await packageAndRun(game, generation);
     } catch (error) {
-      // Closing the player intentionally aborts the load; don't show it as a failure.
       if (!isCurrentLoad(generation) || error.name === "AbortError") return;
-      message.textContent = "Could not load this game: " + (error.message || "Unknown error") +
-        ". This game may require browser features that cannot run inside a non-iframe player.";
-      console.error("Sublevel emulation loader:", error);
+      message.textContent = "Could not load this game: " + (error.message || "Unknown error");
+      console.error("Sublevel ZIP game loader:", error);
     } finally {
       if (generation === loadGeneration) gameFetchController = null;
     }
   }
 
-  $("emuPlayerClose").addEventListener("click", clearInjectedGame);
+  $("emuPlayerClose").addEventListener("click", clearGame);
   $("emuPlayerFullscreen").addEventListener("click", () => {
-    const target = $("emuPlayerContent");
+    const frame = content.querySelector("iframe");
+    const target = frame || content;
     if (!document.fullscreenElement) target.requestFullscreen?.();
     else document.exitFullscreen?.();
   });
-
+  const downloadButton = document.createElement("button");
+  downloadButton.className = "btn";
+  downloadButton.type = "button";
+  downloadButton.textContent = "Download ZIP";
+  downloadButton.addEventListener("click", () => {
+    if (!activeZipBlob) return;
+    const url = URL.createObjectURL(activeZipBlob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = activeZipName || "slyr-game.zip";
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  });
+  $("emuPlayerFullscreen").before(downloadButton);
   query.addEventListener("input", render);
-  render();
+  loadCatalog().catch(() => {
+    grid.innerHTML = '<div class="empty">The game library could not be loaded. Refresh the page to try again.</div>';
+  });
 })();
 </script>
 
