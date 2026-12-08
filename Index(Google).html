@@ -145,8 +145,10 @@ h2{font-size:22px;margin:38px 0 14px;font-weight:600}
 #wframes{flex:1;position:relative}
 #wframes iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000;display:none}
 #wframes iframe.on{display:block}
-#web .pbar{flex-wrap:wrap}
+#web .pbar{flex-wrap:wrap;flex:none;min-height:52px}
 #web .pbar input{min-width:180px}
+#web:fullscreen{width:100vw;height:100vh;background:var(--bg)}
+#web:fullscreen #wframes{min-height:0}
 .searchTabs{display:flex;gap:7px;flex-wrap:wrap;padding:9px 16px;background:var(--panel);border-bottom:1px solid var(--line)}
 .searchTab{padding:7px 13px;border:1px solid var(--line);border-radius:8px;background:var(--panel2);color:var(--mut);cursor:pointer}
 .searchTab:hover{border-color:var(--a);color:var(--txt)}
@@ -1184,7 +1186,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
       <button class="browserIcon" id="whome" title="New tab" aria-label="New tab">⌂</button>
     </div>
     <div class="addressShell"><span class="addressLock" aria-hidden="true">●</span><input id="wq" type="search" placeholder="Search Google or type a URL" aria-label="Search Google or type a URL"><button id="wgo" class="addressGo" aria-label="Go">↵</button></div>
-    <button class="browserMore" id="wnew" title="Open current page in new window" aria-label="Open current page in new window">↗</button>
+    <button class="browserMore" id="wfull" title="Fullscreen" aria-label="Fullscreen">⛶</button>
     <button class="browserClose" id="wclose" title="Close browser" aria-label="Close browser">×</button>
   </div>
   <div class="searchTabs" id="searchTabs" role="tablist" aria-label="Search type">
@@ -1511,7 +1513,7 @@ function navigateWeb(value){
     wurl=address?workerRoute("browse",normalizeWebAddress(text)):
       workerRoute("search",text,searchType);
     $("#wq").value=text;setTabTitle(text);
-    if(store.get("sview","inside")==="new"){window.open(wurl,"_blank","noopener");return;}
+    
     $("#wframe").src=wurl;
     $("#wnote").textContent=address?
       "Loading website through Sublevel's proxy. Some complex sites may not be fully compatible.":
@@ -1529,7 +1531,7 @@ function navigateWeb(value){
     else{wurl=p;try{navigator.clipboard.writeText(text)}catch(e){}}
   }else wurl=url;
   $("#wq").value=text;setTabTitle(text);
-  if(store.get("sview","inside")==="new"){window.open(wurl,"_blank","noopener");return}
+  
   $("#wframe").src=wurl;
   $("#wnote").textContent=p&&!tpl?
     "Your search was copied. Paste it into the proxy's search bar. Use a Worker URL in Settings for integrated search and browsing.":
@@ -1537,14 +1539,36 @@ function navigateWeb(value){
   $("#web").classList.add("on");
 }
 function webSearch(q){setSearchType("web");navigateWeb(q)}
-$("#wclose").onclick=()=>{$("#web").classList.remove("on");wtabs.forEach(t=>{t.f.src="about:blank";t.f.remove()});wtabs=[];wcur=-1;wurl="";$("#wq").value="";$("#wnote").textContent="";$("#wtabs").innerHTML=""};
+$("#wclose").onclick=()=>{
+  if(document.fullscreenElement===$("#web"))document.exitFullscreen?.().catch(()=>{});
+  $("#web").classList.remove("on");
+  wtabs.forEach(t=>{t.f.src="about:blank";t.f.remove()});
+  wtabs=[];wcur=-1;wurl="";
+  $("#wq").value="";$("#wnote").textContent="";$("#wtabs").innerHTML="";
+};
 $("#wgo").onclick=()=>navigateWeb($("#wq").value);
 $("#wrefresh").onclick=()=>{const f=wtabs[wcur]&&wtabs[wcur].f;if(f){try{f.contentWindow.location.reload()}catch(e){if(f.src)f.src=f.src}}};
 $("#wback").onclick=()=>{const f=wtabs[wcur]&&wtabs[wcur].f;if(f){try{f.contentWindow.history.back()}catch(e){}}};
 $("#wforward").onclick=()=>{const f=wtabs[wcur]&&wtabs[wcur].f;if(f){try{f.contentWindow.history.forward()}catch(e){}}};
 $("#whome").onclick=()=>{newTab();$("#web").classList.add("on");$("#wq").focus()};
 
-$("#wnew").onclick=()=>{if(wurl)window.open(wurl,"_blank","noopener")};
+const webPlayer=$("#web");
+const webFull=$("#wfull");
+function toggleWebFullscreen(){
+  if(!webPlayer)return;
+  if(document.fullscreenElement===webPlayer){
+    document.exitFullscreen?.();
+  }else if(webPlayer.requestFullscreen){
+    webPlayer.requestFullscreen().catch(()=>{$("#wnote").textContent="Fullscreen is unavailable in this browser."});
+  }
+}
+webFull.onclick=toggleWebFullscreen;
+document.addEventListener("fullscreenchange",()=>{
+  const active=document.fullscreenElement===webPlayer;
+  webFull.textContent=active?"⤢":"⛶";
+  webFull.title=active?"Exit fullscreen":"Fullscreen";
+  webFull.setAttribute("aria-label",webFull.title);
+});
 $("#wq").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();navigateWeb(e.target.value)}};
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("#web").classList.contains("on"))$("#wclose").click()});
 
