@@ -599,8 +599,27 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
       if(detail)detail.textContent=String(message||"Unknown JavaScript error").slice(0,3000);
     }catch(_){}
   }
-  window.addEventListener("error",function(e){showSublevelError((e.message||"JavaScript error")+"\n"+(e.filename||"")+" : "+(e.lineno||"")+":"+(e.colno||""))});
-  window.addEventListener("unhandledrejection",function(e){const r=e.reason;showSublevelError(r&&r.stack?r.stack:(r&&r.message?r.message:String(r)))});
+  function gamePlayerIsOpen(){
+    const player=document.getElementById("emuPlayer");
+    return !!(player && player.classList.contains("on"));
+  }
+  window.addEventListener("error",function(e){
+    // Game code shares this page in the no-iframe player. Do not let a game's
+    // cross-origin "Script error." cover the entire Sublevel interface.
+    if(gamePlayerIsOpen()){
+      console.warn("Sublevel game runtime error:",e.message||"Cross-origin script error",e.filename||"",e.lineno||0,e.colno||0);
+      return;
+    }
+    showSublevelError((e.message||"JavaScript error")+"\\n"+(e.filename||"")+" : "+(e.lineno||"")+":"+(e.colno||""));
+  });
+  window.addEventListener("unhandledrejection",function(e){
+    const r=e.reason;
+    if(gamePlayerIsOpen()){
+      console.warn("Sublevel game promise rejection:",r&&r.stack?r.stack:(r&&r.message?r.message:String(r)));
+      return;
+    }
+    showSublevelError(r&&r.stack?r.stack:(r&&r.message?r.message:String(r)));
+  });
 })();
 </script>
 <style>
