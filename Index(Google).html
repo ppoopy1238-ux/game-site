@@ -716,7 +716,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
   <div id="emuCats" class="chips"></div>
   <p id="emuCount" class="count"></p>
   <div id="emuGrid" class="row"></div>
-  <p class="hint">Games open in Sublevel’s built-in player with a top bar and Close button. Game files load directly from GitHub Pages; no Cloudflare Worker, iframe, or new tab is used.</p>
+  <p class="hint">Choose a game to have Sublevel package its repository files into a ZIP, extract the HTML start file, and run it in the built-in player. Some ports that require service workers or special browser isolation may not run inside the embedded player.</p>
 </section>
 
 <div id="emuPlayer" role="dialog" aria-modal="true" aria-label="Emulated game player">
@@ -1069,6 +1069,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
     });
 
     parsed.querySelectorAll("[src], [href], [poster], [data]").forEach(element => {
+      if (element.tagName === "SCRIPT" && element.hasAttribute("src")) return;
       const attr = element.hasAttribute("src") ? "src" :
         element.hasAttribute("poster") ? "poster" :
         element.hasAttribute("data") ? "data" : "href";
