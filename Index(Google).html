@@ -1145,7 +1145,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
 
     const frame = document.createElement("iframe");
     frame.title = game.name + " game";
-    frame.setAttribute("sandbox", "allow-scripts allow-forms allow-modals allow-popups allow-pointer-lock");
+    frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-pointer-lock");
     frame.setAttribute("allow", "autoplay; fullscreen; gamepad; clipboard-read; clipboard-write; pointer-lock");
     frame.srcdoc = preparedHtml;
     content.replaceChildren(frame);
