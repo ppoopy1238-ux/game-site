@@ -1204,7 +1204,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
     // any leftover inline bootstrap script that attempts the registration.
     if (serviceWorkerCompat && serviceWorkerCompat.id === "btd6") {
       parsed.querySelectorAll("script:not([src])").forEach(script => {
-        if (/navigator\\s*\\.\\s*serviceWorker\\s*\\.\\s*register\\s*\\(/i.test(script.textContent || "")) {
+        if (/navigator\s*\.\s*serviceWorker\s*\.\s*register\s*\(/i.test(script.textContent || "")) {
           script.remove();
         }
       });
