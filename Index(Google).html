@@ -1189,7 +1189,8 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
       (workerConfig.patches || []).forEach(patch => {
         // Preserve upstream absolute <base href> values. Without the service worker,
         // the game must fetch its assets directly from the configured GitHub source.
-        const rewritesBase = patch && /href\\s*=|<base/i.test(patch.find || "") && /href\\s*=|<base/i.test(patch.replace || "");
+        const findText = String(patch && patch.find || "").toLowerCase();
+        const rewritesBase = findText.indexOf("href=") !== -1 || findText.indexOf("<base") !== -1;
         if (patch && patch.file === "index.html" && patch.find && !rewritesBase) {
           html = html.split(patch.find).join(patch.replace || "");
         }
