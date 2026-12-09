@@ -812,7 +812,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
     const parts = String(value || "").replace(/\\/g, "/").split("/");
     let leaf = parts.pop() || "";
     if (/^index\.html?$/i.test(leaf) && parts.length) leaf = parts.pop();
-    return leaf.replace(/\.html?$/i, "").replace(/^\d+[-_. ]*/, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    return leaf.replace(/\.html?$/i, "").replace(/^\d+[-_. ]+/, "").toLowerCase().replace(/[^a-z0-9]/g, "");
   }
   async function loadNormalGameKeys() {
     if (normalGameKeysPromise) return normalGameKeysPromise;
