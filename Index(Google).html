@@ -1090,6 +1090,37 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
       else if (reference && !/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(reference)) script.src = new URL(reference, baseTag.href).href;
     });
 
+    // Add a lightweight frame-rate monitor to every game launched through the ZIP player.
+    // This measures the game's document animation-frame cadence (not GPU render time).
+    const fpsMonitor = parsed.createElement("script");
+    fpsMonitor.textContent = `(function () {
+      if (window.__sublevelFpsMonitor) return;
+      window.__sublevelFpsMonitor = true;
+      var badge = document.createElement("div");
+      badge.id = "sublevel-fps-badge";
+      badge.style.cssText = "position:fixed;top:10px;right:10px;z-index:2147483647;padding:7px 10px;border:1px solid rgba(255,255,255,.24);border-radius:8px;background:rgba(8,12,20,.82);color:#fff;font:600 12px/1.2 system-ui,sans-serif;letter-spacing:.2px;box-shadow:0 2px 12px rgba(0,0,0,.28);pointer-events:auto;user-select:none";
+      badge.textContent = "FPS: --";
+      badge.title = "Click to minimize or restore the FPS counter";
+      badge.addEventListener("click", function () {
+        badge.textContent = badge.textContent.indexOf("FPS:") === 0 ? "FPS" : "FPS: " + currentFps;
+      });
+      (document.body || document.documentElement).appendChild(badge);
+      var frames = 0, lastSample = performance.now(), currentFps = "--";
+      function tick(now) {
+        frames++;
+        var elapsed = now - lastSample;
+        if (elapsed >= 500) {
+          currentFps = Math.round(frames * 1000 / elapsed);
+          if (badge.textContent.indexOf("FPS:") === 0) badge.textContent = "FPS: " + currentFps;
+          frames = 0;
+          lastSample = now;
+        }
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();`;
+    (parsed.body || parsed.documentElement).appendChild(fpsMonitor);
+
     const preparedHtml = "<!doctype html>\n" + parsed.documentElement.outerHTML;
     if (directWindow && !directWindow.closed) {
       // KSP's Unity runtime requires Cache Storage, which is unavailable in
