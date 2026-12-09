@@ -729,7 +729,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
   <div id="emuPlayerContent"></div>
 </div>
 
-<!-- Emulation games are fetched from GitHub Pages and mounted in Sublevel’s built-in player; no iframe, popup, or Cloudflare Worker. -->
+<!-- Emulation games with service workers launch in a top-level tab through the authenticated Cloudflare game host. Other games use the existing ZIP/blob player. -->
 
 <script id="sublevel-emulation">
 (() => {
