@@ -102,7 +102,7 @@ function sublevelProxyFetch(url, range, method) {
       return {
         status: 413,
         contentType: contentType,
-        bodyBase64: Utilities.base64Encode("Large asset requires range requests."),
+        bodyBase64: Utilities.base64Encode(Utilities.newBlob("Large asset requires range requests.").getBytes()),
         headers: { "accept-ranges": acceptRanges, "content-range": contentRange, "etag": etag },
         tooLarge: true,
         rangeSupported: acceptRanges.toLowerCase() === "bytes"
