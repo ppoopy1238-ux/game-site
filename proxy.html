@@ -44,9 +44,7 @@
         <input id="target" value="https://example.com" autocomplete="url">
       </div>
       <div style="grid-column:1/-1">
-        <label for="token">Sublevel session token (required for /browse)</label>
-        <input id="token" type="password" placeholder="Paste a current signed-in Sublevel token">
-        <div class="small">The token is sent from Apps Script to your Worker. It is not saved by this test page.</div>
+        <div class="small">Anonymous test mode is restricted to https://example.com. The regular Sublevel browser still requires sign-in for other websites.</div>
       </div>
     </div>
     <div class="actions">
@@ -114,7 +112,7 @@
     google.script.run
       .withSuccessHandler(function(result){busy(false);showResponse(result);})
       .withFailureHandler(function(error){busy(false);say(error&&error.message||String(error),'err');raw.textContent=error&&error.stack||String(error);})
-      .proxyTestBrowse($('worker').value,target,$('token').value);
+      .proxyTestBrowse($('worker').value,target);
   };
   $('clear').onclick=function(){
     frame.srcdoc='';raw.textContent='No response yet.';meta.textContent='No page loaded';say('Cleared.');
