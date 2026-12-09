@@ -1,0 +1,1988 @@
+{
+  "schemaVersion": 1,
+  "generatedFrom": "ppoopy1238-ux/slyr-games@main",
+  "generatedAt": "2026-12-09",
+  "summary": {
+    "serviceWorkerGames": 196,
+    "isolationConfirmedTrue": 20,
+    "isolationConfirmedFalse": 17,
+    "isolationNotYetInspected": 159
+  },
+  "defaults": {
+    "launchMode": "cloudflare-new-tab",
+    "serviceWorker": true,
+    "isolation": "inspect-CFG-at-runtime",
+    "patches": "read-CFG-at-runtime"
+  },
+  "games": [
+    {
+      "slug": "absw2",
+      "entry": "ports/absw2/index.html",
+      "serviceWorkerPath": "ports/absw2/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": false,
+      "isolationStatus": "inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "adifficultgameaboutclimbing",
+      "entry": "ports/adifficultgameaboutclimbing/index.html",
+      "serviceWorkerPath": "ports/adifficultgameaboutclimbing/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "adofai",
+      "entry": "ports/adofai/index.html",
+      "serviceWorkerPath": "ports/adofai/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "agameaboutfeedingablackhole",
+      "entry": "ports/agameaboutfeedingablackhole/index.html",
+      "serviceWorkerPath": "ports/agameaboutfeedingablackhole/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "agesofconflict",
+      "entry": "ports/agesofconflict/index.html",
+      "serviceWorkerPath": "ports/agesofconflict/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": false,
+      "isolationStatus": "inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "agesofconflict2",
+      "entry": "ports/agesofconflict2/index.html",
+      "serviceWorkerPath": "ports/agesofconflict2/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "aground",
+      "entry": "ports/aground/index.html",
+      "serviceWorkerPath": "ports/aground/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "alternatewatch",
+      "entry": "ports/alternatewatch/index.html",
+      "serviceWorkerPath": "ports/alternatewatch/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "amandatheadventurer",
+      "entry": "ports/amandatheadventurer/index.html",
+      "serviceWorkerPath": "ports/amandatheadventurer/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "amongusold",
+      "entry": "ports/amongusold/index.html",
+      "serviceWorkerPath": "ports/amongusold/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "andysapplefarm",
+      "entry": "ports/andysapplefarm/index.html",
+      "serviceWorkerPath": "ports/andysapplefarm/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "angrybirds",
+      "entry": "ports/angrybirds/index.html",
+      "serviceWorkerPath": "ports/angrybirds/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "angrybirdsrio",
+      "entry": "ports/angrybirdsrio/index.html",
+      "serviceWorkerPath": "ports/angrybirdsrio/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "angrybirdsseasons",
+      "entry": "ports/angrybirdsseasons/index.html",
+      "serviceWorkerPath": "ports/angrybirdsseasons/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "angrybirdsspace",
+      "entry": "ports/angrybirdsspace/index.html",
+      "serviceWorkerPath": "ports/angrybirdsspace/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "angrybirdsstarwars",
+      "entry": "ports/angrybirdsstarwars/index.html",
+      "serviceWorkerPath": "ports/angrybirdsstarwars/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "apotheon",
+      "entry": "ports/apotheon/index.html",
+      "serviceWorkerPath": "ports/apotheon/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "arco",
+      "entry": "ports/arco/index.html",
+      "serviceWorkerPath": "ports/arco/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "assets258",
+      "entry": "ports/assets258/index.html",
+      "serviceWorkerPath": "ports/assets258/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "badpiggies",
+      "entry": "ports/badpiggies/index.html",
+      "serviceWorkerPath": "ports/badpiggies/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "balatro",
+      "entry": "ports/balatro/index.html",
+      "serviceWorkerPath": "ports/balatro/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": true,
+      "isolationStatus": "inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "baldisbasics",
+      "entry": "ports/baldisbasics/index.html",
+      "serviceWorkerPath": "ports/baldisbasics/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "battlecats",
+      "entry": "ports/battlecats/index.html",
+      "serviceWorkerPath": "ports/battlecats/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "battobed",
+      "entry": "ports/battobed/index.html",
+      "serviceWorkerPath": "ports/battobed/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "battotheheavens",
+      "entry": "ports/battotheheavens/index.html",
+      "serviceWorkerPath": "ports/battotheheavens/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "bendyandtheinkmachine",
+      "entry": "ports/bendyandtheinkmachine/index.html",
+      "serviceWorkerPath": "ports/bendyandtheinkmachine/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "bergentruck",
+      "entry": "ports/bergentruck/index.html",
+      "serviceWorkerPath": "ports/bergentruck/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "bigweiner",
+      "entry": "ports/bigweiner/index.html",
+      "serviceWorkerPath": "ports/bigweiner/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "bitlife",
+      "entry": "ports/bitlife/index.html",
+      "serviceWorkerPath": "ports/bitlife/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": true,
+      "isolationStatus": "inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "blackholefishing",
+      "entry": "ports/blackholefishing/index.html",
+      "serviceWorkerPath": "ports/blackholefishing/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "blasphemous",
+      "entry": "ports/blasphemous/index.html",
+      "serviceWorkerPath": "ports/blasphemous/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "bloodhockey",
+      "entry": "ports/bloodhockey/index.html",
+      "serviceWorkerPath": "ports/bloodhockey/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "boilnoodlesatnight",
+      "entry": "ports/boilnoodlesatnight/index.html",
+      "serviceWorkerPath": "ports/boilnoodlesatnight/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "bowerwhelm",
+      "entry": "ports/bowerwhelm/index.html",
+      "serviceWorkerPath": "ports/bowerwhelm/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "brainrotonline",
+      "entry": "ports/brainrotonline/index.html",
+      "serviceWorkerPath": "ports/brainrotonline/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "brazilian3",
+      "entry": "ports/brazilian3/index.html",
+      "serviceWorkerPath": "ports/brazilian3/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "brotato",
+      "entry": "ports/brotato/index.html",
+      "serviceWorkerPath": "ports/brotato/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": true,
+      "isolationStatus": "inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "brotatopawsclaws",
+      "entry": "ports/brotatopawsclaws/index.html",
+      "serviceWorkerPath": "ports/brotatopawsclaws/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "btd6",
+      "entry": "ports/btd6/index.html",
+      "serviceWorkerPath": "ports/btd6/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": false,
+      "isolationStatus": "inspected",
+      "patchFiles": [
+        "index.html"
+      ]
+    },
+    {
+      "slug": "busderby",
+      "entry": "ports/busderby/index.html",
+      "serviceWorkerPath": "ports/busderby/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "butcheraround",
+      "entry": "ports/butcheraround/index.html",
+      "serviceWorkerPath": "ports/butcheraround/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "cats",
+      "entry": "ports/cats/index.html",
+      "serviceWorkerPath": "ports/cats/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "chuchel",
+      "entry": "ports/chuchel/index.html",
+      "serviceWorkerPath": "ports/chuchel/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "clickthebutton",
+      "entry": "ports/clickthebutton/index.html",
+      "serviceWorkerPath": "ports/clickthebutton/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "clustertruck",
+      "entry": "ports/clustertruck/index.html",
+      "serviceWorkerPath": "ports/clustertruck/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": true,
+      "isolationStatus": "inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "cod4",
+      "entry": "ports/cod4/index.html",
+      "serviceWorkerPath": "ports/cod4/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": true,
+      "isolationStatus": "inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "crashoutcrew",
+      "entry": "ports/crashoutcrew/index.html",
+      "serviceWorkerPath": "ports/crashoutcrew/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "darkwood",
+      "entry": "ports/darkwood/index.html",
+      "serviceWorkerPath": "ports/darkwood/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "ddlcplus",
+      "entry": "ports/ddlcplus/index.html",
+      "serviceWorkerPath": "ports/ddlcplus/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "deadcells",
+      "entry": "ports/deadcells/index.html",
+      "serviceWorkerPath": "ports/deadcells/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": true,
+      "isolationStatus": "inspected",
+      "patchFiles": [
+        "interp.js"
+      ]
+    },
+    {
+      "slug": "dealerslife",
+      "entry": "ports/dealerslife/index.html",
+      "serviceWorkerPath": "ports/dealerslife/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "dealerslife2",
+      "entry": "ports/dealerslife2/index.html",
+      "serviceWorkerPath": "ports/dealerslife2/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "deltarune",
+      "entry": "ports/deltarune/index.html",
+      "serviceWorkerPath": "ports/deltarune/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": true,
+      "isolationStatus": "inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "deltaruneyellow",
+      "entry": "ports/deltaruneyellow/index.html",
+      "serviceWorkerPath": "ports/deltaruneyellow/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "diablo",
+      "entry": "ports/diablo/index.html",
+      "serviceWorkerPath": "ports/diablo/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "dominogame",
+      "entry": "ports/dominogame/index.html",
+      "serviceWorkerPath": "ports/dominogame/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "dudestop",
+      "entry": "ports/dudestop/index.html",
+      "serviceWorkerPath": "ports/dudestop/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "dumbwaystodie",
+      "entry": "ports/dumbwaystodie/index.html",
+      "serviceWorkerPath": "ports/dumbwaystodie/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "dusklight",
+      "entry": "ports/dusklight/index.html",
+      "serviceWorkerPath": "ports/dusklight/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "eattherich",
+      "entry": "ports/eattherich/index.html",
+      "serviceWorkerPath": "ports/eattherich/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "eggfriedrice",
+      "entry": "ports/eggfriedrice/index.html",
+      "serviceWorkerPath": "ports/eggfriedrice/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "epicweb",
+      "entry": "ports/epicweb/index.html",
+      "serviceWorkerPath": "ports/epicweb/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "fallout2",
+      "entry": "ports/fallout2/index.html",
+      "serviceWorkerPath": "ports/fallout2/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "farsky",
+      "entry": "ports/farsky/index.html",
+      "serviceWorkerPath": "ports/farsky/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "feedandgrowfish",
+      "entry": "ports/feedandgrowfish/index.html",
+      "serviceWorkerPath": "ports/feedandgrowfish/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "fish",
+      "entry": "ports/fish/index.html",
+      "serviceWorkerPath": "ports/fish/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "fivehearts",
+      "entry": "ports/fivehearts/index.html",
+      "serviceWorkerPath": "ports/fivehearts/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "fnaf1",
+      "entry": "ports/fnaf1/index.html",
+      "serviceWorkerPath": "ports/fnaf1/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": false,
+      "isolationStatus": "inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "fnaf2",
+      "entry": "ports/fnaf2/index.html",
+      "serviceWorkerPath": "ports/fnaf2/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": false,
+      "isolationStatus": "inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "fnaf3",
+      "entry": "ports/fnaf3/index.html",
+      "serviceWorkerPath": "ports/fnaf3/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": false,
+      "isolationStatus": "inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "fnaf4",
+      "entry": "ports/fnaf4/index.html",
+      "serviceWorkerPath": "ports/fnaf4/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": false,
+      "isolationStatus": "inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "fnafbloodgears",
+      "entry": "ports/fnafbloodgears/index.html",
+      "serviceWorkerPath": "ports/fnafbloodgears/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "fnafps",
+      "entry": "ports/fnafps/index.html",
+      "serviceWorkerPath": "ports/fnafps/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "fnafsl",
+      "entry": "ports/fnafsl/index.html",
+      "serviceWorkerPath": "ports/fnafsl/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "fnafucn",
+      "entry": "ports/fnafucn/index.html",
+      "serviceWorkerPath": "ports/fnafucn/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "ftfha",
+      "entry": "ports/ftfha/index.html",
+      "serviceWorkerPath": "ports/ftfha/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "gameaboutdigging",
+      "entry": "ports/gameaboutdigging/index.html",
+      "serviceWorkerPath": "ports/gameaboutdigging/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "geometrydash",
+      "entry": "ports/geometrydash/index.html",
+      "serviceWorkerPath": "ports/geometrydash/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": true,
+      "isolationStatus": "inspected",
+      "patchFiles": [
+        "index.html",
+        "index.html"
+      ]
+    },
+    {
+      "slug": "gettingoverit",
+      "entry": "ports/gettingoverit/index.html",
+      "serviceWorkerPath": "ports/gettingoverit/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": false,
+      "isolationStatus": "inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "gorillatag",
+      "entry": "ports/gorillatag/index.html",
+      "serviceWorkerPath": "ports/gorillatag/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": false,
+      "isolationStatus": "inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "granny3",
+      "entry": "ports/granny3/index.html",
+      "serviceWorkerPath": "ports/granny3/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": false,
+      "isolationStatus": "inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "gta3",
+      "entry": "ports/gta3/index.html",
+      "serviceWorkerPath": "ports/gta3/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": false,
+      "isolationStatus": "inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "gunsgorecannoli",
+      "entry": "ports/gunsgorecannoli/index.html",
+      "serviceWorkerPath": "ports/gunsgorecannoli/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "halflife",
+      "entry": "ports/halflife/index.html",
+      "serviceWorkerPath": "ports/halflife/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": false,
+      "isolationStatus": "inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "halflife2",
+      "entry": "ports/halflife2/index.html",
+      "serviceWorkerPath": "ports/halflife2/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": true,
+      "isolationStatus": "inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "halflifeazuresheep",
+      "entry": "ports/halflifeazuresheep/index.html",
+      "serviceWorkerPath": "ports/halflifeazuresheep/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "halflifeblueshift",
+      "entry": "ports/halflifeblueshift/index.html",
+      "serviceWorkerPath": "ports/halflifeblueshift/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "halflifedeltaparticles",
+      "entry": "ports/halflifedeltaparticles/index.html",
+      "serviceWorkerPath": "ports/halflifedeltaparticles/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "halflifeopposingforce",
+      "entry": "ports/halflifeopposingforce/index.html",
+      "serviceWorkerPath": "ports/halflifeopposingforce/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "happyroom",
+      "entry": "ports/happyroom/index.html",
+      "serviceWorkerPath": "ports/happyroom/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "helloneighbor",
+      "entry": "ports/helloneighbor/index.html",
+      "serviceWorkerPath": "ports/helloneighbor/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "helloneighbormodded",
+      "entry": "ports/helloneighbormodded/index.html",
+      "serviceWorkerPath": "ports/helloneighbormodded/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "hollowknight",
+      "entry": "ports/hollowknight/index.html",
+      "serviceWorkerPath": "ports/hollowknight/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": true,
+      "isolationStatus": "inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "hollowknightsilksong",
+      "entry": "ports/hollowknightsilksong/index.html",
+      "serviceWorkerPath": "ports/hollowknightsilksong/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "horizon",
+      "entry": "ports/horizon/index.html",
+      "serviceWorkerPath": "ports/horizon/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "hotlinemiami",
+      "entry": "ports/hotlinemiami/index.html",
+      "serviceWorkerPath": "ports/hotlinemiami/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "humanfallflat",
+      "entry": "ports/humanfallflat/index.html",
+      "serviceWorkerPath": "ports/humanfallflat/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "inscryption",
+      "entry": "ports/inscryption/index.html",
+      "serviceWorkerPath": "ports/inscryption/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": false,
+      "isolationStatus": "inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "irule",
+      "entry": "ports/irule/index.html",
+      "serviceWorkerPath": "ports/irule/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "karlson",
+      "entry": "ports/karlson/index.html",
+      "serviceWorkerPath": "ports/karlson/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "kindergarten",
+      "entry": "ports/kindergarten/index.html",
+      "serviceWorkerPath": "ports/kindergarten/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "kindergarten2",
+      "entry": "ports/kindergarten2/index.html",
+      "serviceWorkerPath": "ports/kindergarten2/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "kindergarten3",
+      "entry": "ports/kindergarten3/index.html",
+      "serviceWorkerPath": "ports/kindergarten3/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "ktane",
+      "entry": "ports/ktane/index.html",
+      "serviceWorkerPath": "ports/ktane/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "laundrysimulator",
+      "entry": "ports/laundrysimulator/index.html",
+      "serviceWorkerPath": "ports/laundrysimulator/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "lethalape",
+      "entry": "ports/lethalape/index.html",
+      "serviceWorkerPath": "ports/lethalape/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "letmeinside",
+      "entry": "ports/letmeinside/index.html",
+      "serviceWorkerPath": "ports/letmeinside/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "lobotomycorporation",
+      "entry": "ports/lobotomycorporation/index.html",
+      "serviceWorkerPath": "ports/lobotomycorporation/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "luigimansion",
+      "entry": "ports/luigimansion/index.html",
+      "serviceWorkerPath": "ports/luigimansion/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "mechachameleon",
+      "entry": "ports/mechachameleon/index.html",
+      "serviceWorkerPath": "ports/mechachameleon/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "melee",
+      "entry": "ports/melee/index.html",
+      "serviceWorkerPath": "ports/melee/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": true,
+      "isolationStatus": "inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "mouthwashing",
+      "entry": "ports/mouthwashing/index.html",
+      "serviceWorkerPath": "ports/mouthwashing/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "nodebuster",
+      "entry": "ports/nodebuster/index.html",
+      "serviceWorkerPath": "ports/nodebuster/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "octodad",
+      "entry": "ports/octodad/index.html",
+      "serviceWorkerPath": "ports/octodad/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "oml",
+      "entry": "ports/oml/index.html",
+      "serviceWorkerPath": "ports/oml/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "onenightatkim",
+      "entry": "ports/onenightatkim/index.html",
+      "serviceWorkerPath": "ports/onenightatkim/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "organdonor",
+      "entry": "ports/organdonor/index.html",
+      "serviceWorkerPath": "ports/organdonor/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "paintdrying",
+      "entry": "ports/paintdrying/index.html",
+      "serviceWorkerPath": "ports/paintdrying/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "papersplease",
+      "entry": "ports/papersplease/index.html",
+      "serviceWorkerPath": "ports/papersplease/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": false,
+      "isolationStatus": "inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "peak",
+      "entry": "ports/peak/index.html",
+      "serviceWorkerPath": "ports/peak/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "peopleplayground",
+      "entry": "ports/peopleplayground/index.html",
+      "serviceWorkerPath": "ports/peopleplayground/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": true,
+      "isolationStatus": "inspected",
+      "patchFiles": [
+        "index.html"
+      ]
+    },
+    {
+      "slug": "plagueinc",
+      "entry": "ports/plagueinc/index.html",
+      "serviceWorkerPath": "ports/plagueinc/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "portal",
+      "entry": "ports/portal/index.html",
+      "serviceWorkerPath": "ports/portal/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": true,
+      "isolationStatus": "inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "psychopomp",
+      "entry": "ports/psychopomp/index.html",
+      "serviceWorkerPath": "ports/psychopomp/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "pttr",
+      "entry": "ports/pttr/index.html",
+      "serviceWorkerPath": "ports/pttr/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "pvzfusion",
+      "entry": "ports/pvzfusion/index.html",
+      "serviceWorkerPath": "ports/pvzfusion/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": false,
+      "isolationStatus": "inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "pvzportable",
+      "entry": "ports/pvzportable/index.html",
+      "serviceWorkerPath": "ports/pvzportable/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "rabbidsgohome",
+      "entry": "ports/rabbidsgohome/index.html",
+      "serviceWorkerPath": "ports/rabbidsgohome/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "raft",
+      "entry": "ports/raft/index.html",
+      "serviceWorkerPath": "ports/raft/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "ravenfield",
+      "entry": "ports/ravenfield/index.html",
+      "serviceWorkerPath": "ports/ravenfield/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "repo",
+      "entry": "ports/repo/index.html",
+      "serviceWorkerPath": "ports/repo/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "rerun",
+      "entry": "ports/rerun/index.html",
+      "serviceWorkerPath": "ports/rerun/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "rocketleague",
+      "entry": "ports/rocketleague/index.html",
+      "serviceWorkerPath": "ports/rocketleague/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "rounds",
+      "entry": "ports/rounds/index.html",
+      "serviceWorkerPath": "ports/rounds/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": false,
+      "isolationStatus": "inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "sallyface",
+      "entry": "ports/sallyface/index.html",
+      "serviceWorkerPath": "ports/sallyface/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "schoolboyrunaway",
+      "entry": "ports/schoolboyrunaway/index.html",
+      "serviceWorkerPath": "ports/schoolboyrunaway/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "scpcontainmentbreach",
+      "entry": "ports/scpcontainmentbreach/index.html",
+      "serviceWorkerPath": "ports/scpcontainmentbreach/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "shiftatmidnight",
+      "entry": "ports/shiftatmidnight/index.html",
+      "serviceWorkerPath": "ports/shiftatmidnight/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "sideeffects",
+      "entry": "ports/sideeffects/index.html",
+      "serviceWorkerPath": "ports/sideeffects/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "sixtyseconds",
+      "entry": "ports/sixtyseconds/index.html",
+      "serviceWorkerPath": "ports/sixtyseconds/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "skyrim",
+      "entry": "ports/skyrim/index.html",
+      "serviceWorkerPath": "ports/skyrim/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": true,
+      "isolationStatus": "inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "slender",
+      "entry": "ports/slender/index.html",
+      "serviceWorkerPath": "ports/slender/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "slenderina",
+      "entry": "ports/slenderina/index.html",
+      "serviceWorkerPath": "ports/slenderina/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "slendytubbies",
+      "entry": "ports/slendytubbies/index.html",
+      "serviceWorkerPath": "ports/slendytubbies/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "slendytubbies2",
+      "entry": "ports/slendytubbies2/index.html",
+      "serviceWorkerPath": "ports/slendytubbies2/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "slime",
+      "entry": "ports/slime/index.html",
+      "serviceWorkerPath": "ports/slime/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "sm64fps",
+      "entry": "ports/sm64fps/index.html",
+      "serviceWorkerPath": "ports/sm64fps/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "smbremastered",
+      "entry": "ports/smbremastered/index.html",
+      "serviceWorkerPath": "ports/smbremastered/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "smg",
+      "entry": "ports/smg/index.html",
+      "serviceWorkerPath": "ports/smg/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "sonic1",
+      "entry": "ports/sonic1/index.html",
+      "serviceWorkerPath": "ports/sonic1/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "sonic2",
+      "entry": "ports/sonic2/index.html",
+      "serviceWorkerPath": "ports/sonic2/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "sonicadventure",
+      "entry": "ports/sonicadventure/index.html",
+      "serviceWorkerPath": "ports/sonicadventure/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "sonicadventuredx",
+      "entry": "ports/sonicadventuredx/index.html",
+      "serviceWorkerPath": "ports/sonicadventuredx/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "soniccd",
+      "entry": "ports/soniccd/index.html",
+      "serviceWorkerPath": "ports/soniccd/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "sonicmania",
+      "entry": "ports/sonicmania/index.html",
+      "serviceWorkerPath": "ports/sonicmania/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": true,
+      "isolationStatus": "inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "sonictripletrouble",
+      "entry": "ports/sonictripletrouble/index.html",
+      "serviceWorkerPath": "ports/sonictripletrouble/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "spaceflightsimulator",
+      "entry": "ports/spaceflightsimulator/index.html",
+      "serviceWorkerPath": "ports/spaceflightsimulator/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "split",
+      "entry": "ports/split/index.html",
+      "serviceWorkerPath": "ports/split/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "spongebobps2",
+      "entry": "ports/spongebobps2/index.html",
+      "serviceWorkerPath": "ports/spongebobps2/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "spongeglocksquarepants",
+      "entry": "ports/spongeglocksquarepants/index.html",
+      "serviceWorkerPath": "ports/spongeglocksquarepants/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "srb2",
+      "entry": "ports/srb2/index.html",
+      "serviceWorkerPath": "ports/srb2/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "stardewvalley",
+      "entry": "ports/stardewvalley/index.html",
+      "serviceWorkerPath": "ports/stardewvalley/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": true,
+      "isolationStatus": "inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "stickwithit",
+      "entry": "ports/stickwithit/index.html",
+      "serviceWorkerPath": "ports/stickwithit/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "suicideguy",
+      "entry": "ports/suicideguy/index.html",
+      "serviceWorkerPath": "ports/suicideguy/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "sunshine",
+      "entry": "ports/sunshine/index.html",
+      "serviceWorkerPath": "ports/sunshine/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "superflight",
+      "entry": "ports/superflight/index.html",
+      "serviceWorkerPath": "ports/superflight/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "superliminal",
+      "entry": "ports/superliminal/index.html",
+      "serviceWorkerPath": "ports/superliminal/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "suzysays",
+      "entry": "ports/suzysays/index.html",
+      "serviceWorkerPath": "ports/suzysays/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "tabs",
+      "entry": "ports/tabs/index.html",
+      "serviceWorkerPath": "ports/tabs/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "tbiy",
+      "entry": "ports/tbiy/index.html",
+      "serviceWorkerPath": "ports/tbiy/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "tcgcardshop",
+      "entry": "ports/tcgcardshop/index.html",
+      "serviceWorkerPath": "ports/tcgcardshop/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "thatsnotmyneighbor",
+      "entry": "ports/thatsnotmyneighbor/index.html",
+      "serviceWorkerPath": "ports/thatsnotmyneighbor/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "theclosingshift",
+      "entry": "ports/theclosingshift/index.html",
+      "serviceWorkerPath": "ports/theclosingshift/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "thelastmonday",
+      "entry": "ports/thelastmonday/index.html",
+      "serviceWorkerPath": "ports/thelastmonday/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "tingwd",
+      "entry": "ports/tingwd/index.html",
+      "serviceWorkerPath": "ports/tingwd/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "toasterball",
+      "entry": "ports/toasterball/index.html",
+      "serviceWorkerPath": "ports/toasterball/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "toilet",
+      "entry": "ports/toilet/index.html",
+      "serviceWorkerPath": "ports/toilet/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "toontown",
+      "entry": "ports/toontown/index.html",
+      "serviceWorkerPath": "ports/toontown/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "township",
+      "entry": "ports/township/index.html",
+      "serviceWorkerPath": "ports/township/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "trizon",
+      "entry": "ports/trizon/index.html",
+      "serviceWorkerPath": "ports/trizon/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "turbodismount",
+      "entry": "ports/turbodismount/index.html",
+      "serviceWorkerPath": "ports/turbodismount/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "twentyminutes",
+      "entry": "ports/twentyminutes/index.html",
+      "serviceWorkerPath": "ports/twentyminutes/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "ultrakill",
+      "entry": "ports/ultrakill/index.html",
+      "serviceWorkerPath": "ports/ultrakill/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": true,
+      "isolationStatus": "inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "ultrapool",
+      "entry": "ports/ultrapool/index.html",
+      "serviceWorkerPath": "ports/ultrapool/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "undertale",
+      "entry": "ports/undertale/index.html",
+      "serviceWorkerPath": "ports/undertale/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": true,
+      "isolationStatus": "inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "undertaleicebound",
+      "entry": "ports/undertaleicebound/index.html",
+      "serviceWorkerPath": "ports/undertaleicebound/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "unpacking",
+      "entry": "ports/unpacking/index.html",
+      "serviceWorkerPath": "ports/unpacking/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "untitledgoosegame",
+      "entry": "ports/untitledgoosegame/index.html",
+      "serviceWorkerPath": "ports/untitledgoosegame/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "webecomewhatwebehold",
+      "entry": "ports/webecomewhatwebehold/index.html",
+      "serviceWorkerPath": "ports/webecomewhatwebehold/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "webfishing",
+      "entry": "ports/webfishing/index.html",
+      "serviceWorkerPath": "ports/webfishing/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": true,
+      "isolationStatus": "inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "whiletruelearn",
+      "entry": "ports/whiletruelearn/index.html",
+      "serviceWorkerPath": "ports/whiletruelearn/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "whosyourdaddy",
+      "entry": "ports/whosyourdaddy/index.html",
+      "serviceWorkerPath": "ports/whosyourdaddy/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": true,
+      "isolationStatus": "inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "yourpaintingsir",
+      "entry": "ports/yourpaintingsir/index.html",
+      "serviceWorkerPath": "ports/yourpaintingsir/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "youtuberslife",
+      "entry": "ports/youtuberslife/index.html",
+      "serviceWorkerPath": "ports/youtuberslife/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": false,
+      "isolationStatus": "inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "yumenikki",
+      "entry": "ports/yumenikki/index.html",
+      "serviceWorkerPath": "ports/yumenikki/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    },
+    {
+      "slug": "zato",
+      "entry": "ports/zato/index.html",
+      "serviceWorkerPath": "ports/zato/sw.js",
+      "serviceWorker": true,
+      "launchMode": "cloudflare-new-tab",
+      "isolation": null,
+      "isolationStatus": "not-yet-inspected",
+      "patchFiles": null
+    }
+  ]
+}
