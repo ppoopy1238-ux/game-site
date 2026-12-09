@@ -23,16 +23,22 @@ function proxyTestHealth(workerBase) {
 
 function proxyTestBrowse(workerBase, destination, token) {
   var base = proxyTestValidateWorker_(workerBase);
-  var target;
+  var target = String(destination || '').trim();
 
-  try {
-    target = new URL(String(destination || '').trim());
-  } catch (e) {
+  if (!/^https?:\/\/[^\s]+$/i.test(target) || /[\r\n]/.test(target)) {
     throw new Error('Enter a complete website address beginning with https:// or http://.');
   }
 
-  if (!/^https?:$/.test(target.protocol) || target.username || target.password) {
-    throw new Error('Only public HTTP and HTTPS website addresses are supported.');
+  var authority = target.match(/^https?:\/\/([^/?#]+)/i);
+  if (!authority || authority[1].indexOf('@') !== -1) {
+    throw new Error('Website addresses containing usernames or passwords are not supported.');
+  }
+
+  var host = authority[1].replace(/:\d+$/, '').replace(/^\[|\]$/g, '').toLowerCase();
+  if (!host || host === 'localhost' || /(^|\.)(localhost|local|internal)$/.test(host) ||
+      /^(127\.|10\.|192\.168\.|169\.254\.)/.test(host) ||
+      /^172\.(1[6-9]|2\d|3[01])\./.test(host)) {
+    throw new Error('Private and local network addresses are not supported.');
   }
 
   var authToken = String(token || '').trim();
@@ -40,7 +46,7 @@ function proxyTestBrowse(workerBase, destination, token) {
     throw new Error('Enter a current Sublevel sign-in token. The Worker browse route requires authentication.');
   }
 
-  var endpoint = base + '/browse?url=' + encodeURIComponent(target.href) +
+  var endpoint = base + '/browse?url=' + encodeURIComponent(target) +
     '&token=' + encodeURIComponent(authToken);
 
   var response = UrlFetchApp.fetch(endpoint, {
@@ -57,25 +63,13 @@ function proxyTestBrowse(workerBase, destination, token) {
 
 function proxyTestValidateWorker_(value) {
   var raw = String(value || PROXY_TEST_DEFAULT_WORKER).trim().replace(/\/+$/, '');
-  var parsed;
+  var match = raw.match(/^https:\/\/([a-z0-9.-]+)$/i);
 
-  try {
-    parsed = new URL(raw);
-  } catch (e) {
-    throw new Error('Enter a valid Cloudflare Worker URL.');
+  if (!match || !/\.workers\.dev$/i.test(match[1])) {
+    throw new Error('For this test, enter an HTTPS Cloudflare Worker address ending in .workers.dev, with no path or query string.');
   }
 
-  if (parsed.protocol !== 'https:' || parsed.username || parsed.password ||
-      parsed.search || parsed.hash || parsed.pathname !== '/') {
-    throw new Error('The Worker address must be an HTTPS origin without a path, query, or credentials.');
-  }
-
-  // This test bridge is intentionally restricted to Cloudflare Workers domains.
-  if (!/\.workers\.dev$/i.test(parsed.hostname)) {
-    throw new Error('For this test, the Worker host must end in .workers.dev.');
-  }
-
-  return parsed.origin;
+  return 'https://' + match[1].toLowerCase();
 }
 
 function proxyTestResult_(response) {
