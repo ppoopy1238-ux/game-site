@@ -1197,6 +1197,18 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
       };
     }
     const parsed = new DOMParser().parseFromString(html, "text/html");
+    // BTD6's repository contains a tiny bootstrap page whose only purpose is
+    // registering a GitHub Pages service worker. Apps Script serves the
+    // generated top-level document from Google's origin, so that registration
+    // is invalid. The actual Unity HTML is fetched from CFG.base above; strip
+    // any leftover inline bootstrap script that attempts the registration.
+    if (serviceWorkerCompat && serviceWorkerCompat.id === "btd6") {
+      parsed.querySelectorAll("script:not([src])").forEach(script => {
+        if (/navigator\\s*\\.\\s*serviceWorker\\s*\\.\\s*register\\s*\\(/i.test(script.textContent || "")) {
+          script.remove();
+        }
+      });
+    }
     let head = parsed.head;
     if (!head) {
       head = parsed.createElement("head");
@@ -1211,38 +1223,9 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
       const compatScript = parsed.createElement("script");
       compatScript.textContent = `(function(){
         var ID=${JSON.stringify(serviceWorkerCompat.id)};
-        // BTD6's upstream page tries to register a service worker from its
-        // GitHub Pages origin. Apps Script serves this document from Google's
-        // origin, so the browser correctly rejects that cross-origin worker.
-        // BTD6's CFG has isolate:false; its assets can instead load directly
-        // from the pinned raw GitHub base URL set on the document.
-        if (ID === "btd6" && navigator.serviceWorker) {
-          try {
-            var sw = navigator.serviceWorker;
-            var fakeRegistration = {
-              scope: location.href,
-              active: { state: "activated", postMessage: function(){} },
-              waiting: null,
-              installing: null,
-              unregister: function(){ return Promise.resolve(true); },
-              update: function(){ return Promise.resolve(this); }
-            };
-            Object.defineProperty(sw, "register", {
-              configurable: true,
-              value: function(){ return Promise.resolve(fakeRegistration); }
-            });
-            Object.defineProperty(sw, "ready", {
-              configurable: true,
-              get: function(){ return Promise.resolve(fakeRegistration); }
-            });
-            Object.defineProperty(sw, "controller", {
-              configurable: true,
-              get: function(){ return fakeRegistration.active; }
-            });
-          } catch (e) {
-            console.warn("Sublevel could not install the BTD6 service-worker compatibility shim.", e);
-          }
-        }
+        // BTD6's service-worker bootstrap script is removed before this
+        // document is written. Do not monkey-patch the browser's protected
+        // ServiceWorkerContainer API; its registration methods are native.
         try {
           if (window.IDBFactory && IDBFactory.prototype) {
             var prefix=ID+":", factory=IDBFactory.prototype;
