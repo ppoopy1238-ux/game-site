@@ -65,7 +65,7 @@ function sublevelProxyFetch(url, range, method) {
   }
 
   var requestHeaders = {};
-  if (range && /^bytes=\\d*-\\d*$/.test(String(range))) requestHeaders.Range = String(range);
+  if (range && /^bytes=\d*-\d*$/.test(String(range))) requestHeaders.Range = String(range);
 
   try {
     var response = UrlFetchApp.fetch(target.toString(), {
