@@ -2294,12 +2294,12 @@ export default {
           return new Response('This game does not have a compatible service-worker configuration.', { status: 404, headers: cors });
         }
         const swText = await swResponse.clone().text();
-        const cfgMatch = swText.match(/const\\s+CFG\\s*=\\s*(\\{[\\s\\S]*?\\});/);
+        const cfgMatch = swText.match(/const\s+CFG\s*=\s*(\{[\s\S]*?\});/);
         if (!cfgMatch) return new Response('The game service-worker configuration could not be read.', { status: 502, headers: cors });
         let gameConfig;
         try { gameConfig = JSON.parse(cfgMatch[1]); }
         catch (_) { return new Response('The game service-worker configuration is invalid.', { status: 502, headers: cors }); }
-        if (!gameConfig || typeof gameConfig.base !== 'string' || !/^https:\\/\\//i.test(gameConfig.base)) {
+        if (!gameConfig || typeof gameConfig.base !== 'string' || !/^https:\/\//i.test(gameConfig.base)) {
           return new Response('The game source configuration is invalid.', { status: 502, headers: cors });
         }
 
