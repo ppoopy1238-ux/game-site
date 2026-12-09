@@ -1126,7 +1126,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
   async function launch(game) {
     // Open synchronously inside the click handler so popup blockers allow it.
     // KSP is the only game that needs a top-level page for Unity Cache Storage.
-    const needsTopLevel = /(?:^|\\/)kerbal\\.html$/i.test(game.slug || "");
+    const needsTopLevel = String(game.slug || "").toLowerCase().endsWith("/kerbal.html") || String(game.slug || "").toLowerCase() === "kerbal.html";
     let directWindow = null;
     if (needsTopLevel) {
       directWindow = window.open("about:blank", "_blank");
