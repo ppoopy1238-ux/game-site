@@ -963,7 +963,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
       return blobUrl ? "url('" + blobUrl + "')" : all;
     });
   }
-  async function packageAndRun(game, generation) {
+  async function packageAndRun(game, generation, directWindow) {
     const JSZip = await loadZipLibrary();
     if (!isCurrentLoad(generation)) return;
     const gameFiles = allFiles.filter(file =>
@@ -1090,11 +1090,33 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
       else if (reference && !/^(?:[a-z][a-z0-9+.-]*:|\/\/)/i.test(reference)) script.src = new URL(reference, baseTag.href).href;
     });
 
+    const preparedHtml = "<!doctype html>\n" + parsed.documentElement.outerHTML;
+    if (directWindow && !directWindow.closed) {
+      // KSP's Unity runtime requires Cache Storage, which is unavailable in
+      // Sublevel's sandboxed game iframe. Run this one game as a top-level
+      // about:blank document instead, using the same ZIP-generated asset URLs.
+      const urlsForGame = objectUrls.slice();
+      directWindow.document.open();
+      directWindow.document.write(preparedHtml);
+      directWindow.document.close();
+      try { directWindow.opener = null; } catch (e) {}
+      directWindow.addEventListener("beforeunload", () => {
+        urlsForGame.forEach(url => URL.revokeObjectURL(url));
+      }, { once: true });
+      // Ownership is now associated with the KSP tab; don't revoke these
+      // URLs when Sublevel closes its game overlay or starts another game.
+      objectUrls = [];
+      message.textContent = "";
+      setCount(game.name + " opened in a separate tab from a generated ZIP · " + gameFiles.length + " files packaged.");
+      document.title = game.name + " · Sublevel";
+      return;
+    }
+
     const frame = document.createElement("iframe");
     frame.title = game.name + " game";
     frame.setAttribute("sandbox", "allow-scripts allow-forms allow-modals allow-popups allow-pointer-lock");
     frame.setAttribute("allow", "autoplay; fullscreen; gamepad; clipboard-read; clipboard-write; pointer-lock");
-    frame.srcdoc = "<!doctype html>\n" + parsed.documentElement.outerHTML;
+    frame.srcdoc = preparedHtml;
     content.replaceChildren(frame);
     message.textContent = "";
     document.title = game.name + " · Sublevel";
@@ -1102,18 +1124,39 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
   }
 
   async function launch(game) {
+    // Open synchronously inside the click handler so popup blockers allow it.
+    // KSP is the only game that needs a top-level page for Unity Cache Storage.
+    const needsTopLevel = /(?:^|\\/)kerbal\\.html$/i.test(game.slug || "");
+    let directWindow = null;
+    if (needsTopLevel) {
+      directWindow = window.open("about:blank", "_blank");
+      if (!directWindow) {
+        message.textContent = "Your browser blocked the KSP tab. Allow pop-ups for Sublevel, then select KSP again.";
+        player.classList.add("on");
+        return;
+      }
+      directWindow.document.open();
+      directWindow.document.write("<!doctype html><title>Loading Kerbal Space Program…</title><body style='margin:0;background:#080b12;color:#dbe7f5;font:16px system-ui;display:grid;place-items:center;height:100vh'>Preparing Kerbal Space Program…</body>");
+      directWindow.document.close();
+    }
+
     clearGame();
     const generation = loadGeneration;
     originalTitle = document.title;
     $("emuPlayerTitle").textContent = game.name;
     player.classList.add("on");
-    message.textContent = "Preparing " + game.name + "…";
+    message.textContent = needsTopLevel ? "Preparing KSP in a separate tab…" : "Preparing " + game.name + "…";
     content.replaceChildren();
 
     gameFetchController = new AbortController();
     try {
-      await packageAndRun(game, generation);
+      await packageAndRun(game, generation, directWindow);
     } catch (error) {
+      if (directWindow && !directWindow.closed) {
+        directWindow.document.open();
+        directWindow.document.write("<!doctype html><title>KSP could not load</title><body style='padding:24px;background:#080b12;color:#dbe7f5;font:16px system-ui'><h2>Kerbal Space Program could not load</h2><p>" + String(error.message || "Unknown error").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])) + "</p>You can close this tab and try again.</body>");
+        directWindow.document.close();
+      }
       if (!isCurrentLoad(generation) || error.name === "AbortError") return;
       message.textContent = "Could not load this game: " + (error.message || "Unknown error");
       console.error("Sublevel ZIP game loader:", error);
