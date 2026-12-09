@@ -1274,19 +1274,22 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
   }
 
   async function launch(game) {
-    // Open synchronously inside the click handler so popup blockers allow it.
-    // KSP is the only game that needs a top-level page for Unity Cache Storage.
-    const needsTopLevel = String(game.slug || "").toLowerCase().endsWith("/kerbal.html") || String(game.slug || "").toLowerCase() === "kerbal.html";
+    // Open top-level tabs synchronously so pop-up blockers allow them.
+    // Service-worker games must run on the Cloudflare Worker origin, never in a GitHub iframe or Blob document.
+    const isKsp = String(game.slug || "").toLowerCase().endsWith("/kerbal.html") || String(game.slug || "").toLowerCase() === "kerbal.html";
+    const serviceWorkerPath = game.folder ? (game.folder + "/sw.js").toLowerCase() : "";
+    const needsServiceWorkerTab = !!serviceWorkerPath && allFiles.some(file => file.path.toLowerCase() === serviceWorkerPath);
+    const needsTopLevel = isKsp || needsServiceWorkerTab;
     let directWindow = null;
     if (needsTopLevel) {
       directWindow = window.open("about:blank", "_blank");
       if (!directWindow) {
-        message.textContent = "Your browser blocked the KSP tab. Allow pop-ups for Sublevel, then select KSP again.";
+        message.textContent = "Your browser blocked the game tab. Allow pop-ups for Sublevel, then select the game again.";
         player.classList.add("on");
         return;
       }
       directWindow.document.open();
-      directWindow.document.write("<!doctype html><title>Loading Kerbal Space Program…</title><body style='margin:0;background:#080b12;color:#dbe7f5;font:16px system-ui;display:grid;place-items:center;height:100vh'>Preparing Kerbal Space Program…</body>");
+      directWindow.document.write("<!doctype html><title>Loading " + String(game.name).replace(/[&<>"]/g, "") + "…</title><body style='margin:0;background:#080b12;color:#dbe7f5;font:16px system-ui;display:grid;place-items:center;height:100vh'>Preparing " + String(game.name).replace(/[&<>"]/g, "") + "…</body>");
       directWindow.document.close();
     }
 
@@ -1295,21 +1298,30 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
     originalTitle = document.title;
     $("emuPlayerTitle").textContent = game.name;
     player.classList.add("on");
-    message.textContent = needsTopLevel ? "Preparing KSP in a separate tab…" : "Preparing " + game.name + "…";
+    message.textContent = needsServiceWorkerTab ? "Opening " + game.name + " through the Sublevel game host…" : (isKsp ? "Preparing KSP in a separate tab…" : "Preparing " + game.name + "…");
     content.replaceChildren();
 
     gameFetchController = new AbortController();
     try {
+      if (needsServiceWorkerTab) {
+        const proxy = typeof window.workerBase === "function" ? window.workerBase() : "";
+        const token = window.sublevelToken || sessionStorage.getItem("sublevel.auth") || "";
+        if (!proxy || !token) throw new Error("Sign in and configure the Sublevel Cloudflare Worker before launching this game.");
+        const gameUrl = proxy.replace(/\\/$/, "") + "/games/" + game.slug.split("/").map(encodeURIComponent).join("/") + "?token=" + encodeURIComponent(token);
+        directWindow.location.replace(gameUrl);
+        message.textContent = game.name + " opened in a separate tab using the Sublevel game host.";
+        return;
+      }
       await packageAndRun(game, generation, directWindow);
     } catch (error) {
       if (directWindow && !directWindow.closed) {
         directWindow.document.open();
-        directWindow.document.write("<!doctype html><title>KSP could not load</title><body style='padding:24px;background:#080b12;color:#dbe7f5;font:16px system-ui'><h2>Kerbal Space Program could not load</h2><p>" + String(error.message || "Unknown error").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])) + "</p>You can close this tab and try again.</body>");
+        directWindow.document.write("<!doctype html><title>Game could not load</title><body style='padding:24px;background:#080b12;color:#dbe7f5;font:16px system-ui'><h2>" + String(game.name).replace(/[&<>"]/g, "") + " could not load</h2><p>" + String(error.message || "Unknown error").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])) + "</p>You can close this tab and try again.</body>");
         directWindow.document.close();
       }
       if (!isCurrentLoad(generation) || error.name === "AbortError") return;
       message.textContent = "Could not load this game: " + (error.message || "Unknown error");
-      console.error("Sublevel ZIP game loader:", error);
+      console.error("Sublevel game loader:", error);
     } finally {
       if (generation === loadGeneration) gameFetchController = null;
     }
