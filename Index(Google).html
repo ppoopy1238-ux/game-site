@@ -1035,7 +1035,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
     const headers = new Headers();
     headers.set("Content-Type", data.contentType || "application/octet-stream");
     const source = data.headers || {};
-    ["content-length", "content-range", "accept-ranges", "etag"].forEach(key => {
+    ["content-range", "accept-ranges", "etag"].forEach(key => {
       if (source[key]) headers.set(key, String(source[key]));
     });
     return headers;
@@ -1075,7 +1075,6 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
       let offset = 0;
       chunks.forEach(chunk => { joined.set(chunk, offset); offset += chunk.length; });
       const headers = gasHeaders(data);
-      headers.set("Content-Length", String(joined.length));
       return new Response(joined, { status: 200, headers });
     }
 
