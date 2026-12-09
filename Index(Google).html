@@ -1168,17 +1168,14 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
     if (serviceWorkerEntry && /navigator\s*\.\s*serviceWorker\s*\.\s*register/i.test(html)) {
       const workerSource = await serviceWorkerEntry.async("text");
       const configMatch = workerSource.match(/const\s+CFG\s*=\s*(\{[\s\S]*?\});/);
-      if (!configMatch) throw new Error("This game uses a service worker, but its proxy configuration could not be read.");
+      if (!configMatch) throw new Error("This game uses a service worker, but its game configuration could not be read.");
       let workerConfig;
       try { workerConfig = JSON.parse(configMatch[1]); }
       catch (_) { throw new Error("This game's service-worker configuration is not valid JSON."); }
       if (workerConfig.isolate) {
-        throw new Error("This game requires cross-origin isolation (COOP/COEP headers). The ZIP player cannot provide those headers inside its embedded document.");
+        throw new Error("This game requires cross-origin isolation (COOP/COEP response headers), which Google Apps Script cannot set for a generated top-level game tab.");
       }
       if (!workerConfig.base) throw new Error("This game's service-worker configuration is missing its source URL.");
-      const proxy = typeof window.workerBase === "function" ? window.workerBase() : "";
-      const token = window.sublevelToken || sessionStorage.getItem("sublevel.auth") || "";
-      if (!proxy || !token) throw new Error("Sign in and configure the Sublevel Cloudflare Worker to run this service-worker game.");
       const target = new URL(workerConfig.start || "index.html", workerConfig.base).href;
       message.textContent = "Loading the game source through Google Apps Script…";
       const remoteResponse = await sublevelGasResponse(target, { method: "GET" });
