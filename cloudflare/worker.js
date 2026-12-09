@@ -2347,7 +2347,7 @@ export default {
           gameMimeTypes[extension] || upstream.headers.get('content-type') || 'application/octet-stream'
         );
         if (normalizedPath.endsWith('/sw.js') || normalizedPath === 'sw.js') {
-          headers.set('Service-Worker-Allowed', '/' + gameFolder + '/');
+          headers.set('Service-Worker-Allowed', '/games/' + gameFolder + '/');
         }
         headers.set('X-Content-Type-Options', 'nosniff');
         headers.set('Cross-Origin-Resource-Policy', 'same-origin');
