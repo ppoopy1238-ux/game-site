@@ -1307,7 +1307,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
         const proxy = typeof window.workerBase === "function" ? window.workerBase() : "";
         const token = window.sublevelToken || sessionStorage.getItem("sublevel.auth") || "";
         if (!proxy || !token) throw new Error("Sign in and configure the Sublevel Cloudflare Worker before launching this game.");
-        const gameUrl = proxy.replace(/\\/$/, "") + "/games/" + game.slug.split("/").map(encodeURIComponent).join("/") + "?token=" + encodeURIComponent(token);
+        const gameUrl = (proxy.endsWith("/") ? proxy.slice(0, -1) : proxy) + "/games/" + game.slug.split("/").map(encodeURIComponent).join("/") + "?token=" + encodeURIComponent(token);
         directWindow.location.replace(gameUrl);
         message.textContent = game.name + " opened in a separate tab using the Sublevel game host.";
         return;
