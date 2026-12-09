@@ -88,7 +88,7 @@ function sublevelProxyFetch(url, range, method) {
     if (requestMethod !== "HEAD" && contentLength > 12 * 1024 * 1024) {
       return {
         status: 413,
-        contentType: "text/plain",
+        contentType: contentType,
         bodyBase64: Utilities.base64Encode("Large asset requires range requests."),
         headers: {
           "content-length": String(contentLength),
@@ -106,7 +106,7 @@ function sublevelProxyFetch(url, range, method) {
     if (bytes.length > 12 * 1024 * 1024) {
       return {
         status: 413,
-        contentType: "text/plain",
+        contentType: contentType,
         bodyBase64: Utilities.base64Encode("Large asset requires range requests."),
         headers: { "accept-ranges": acceptRanges, "content-range": contentRange, "etag": etag },
         tooLarge: true,
