@@ -38,6 +38,103 @@ function getAppHtml() {
   return appFile_().getContent();
 }
 
+// Fetch game assets through Google Apps Script for the top-level game tab.
+// This replaces the need for a Cloudflare game-hosting route for compatible games.
+function sublevelProxyFetch(url, range, method) {
+  var target;
+  try {
+    target = new URL(String(url || ""));
+  } catch (e) {
+    return { status: 400, contentType: "text/plain", bodyBase64: Utilities.base64Encode("Invalid URL"), headers: {} };
+  }
+
+  var allowedHosts = [
+    "raw.githubusercontent.com",
+    "cdn.jsdelivr.net",
+    "fastly.jsdelivr.net",
+    "gcore.jsdelivr.net"
+  ];
+  if (target.protocol !== "https:" || allowedHosts.indexOf(target.hostname.toLowerCase()) === -1 ||
+      target.username || target.password || target.port) {
+    return { status: 403, contentType: "text/plain", bodyBase64: Utilities.base64Encode("Game asset host is not allowed."), headers: {} };
+  }
+
+  var requestMethod = String(method || "GET").toUpperCase();
+  if (requestMethod !== "GET" && requestMethod !== "HEAD") {
+    return { status: 405, contentType: "text/plain", bodyBase64: Utilities.base64Encode("Only GET and HEAD are supported."), headers: {} };
+  }
+
+  var requestHeaders = {};
+  if (range && /^bytes=\\d*-\\d*$/.test(String(range))) requestHeaders.Range = String(range);
+
+  try {
+    var response = UrlFetchApp.fetch(target.toString(), {
+      method: requestMethod.toLowerCase(),
+      headers: requestHeaders,
+      followRedirects: true,
+      muteHttpExceptions: true,
+      validateHttpsCertificates: true
+    });
+    var responseHeaders = response.getAllHeaders();
+    var contentType = String(responseHeaders["Content-Type"] || responseHeaders["content-type"] || "application/octet-stream");
+    var contentLength = Number(responseHeaders["Content-Length"] || responseHeaders["content-length"] || 0);
+    var acceptRanges = String(responseHeaders["Accept-Ranges"] || responseHeaders["accept-ranges"] || "");
+    var contentRange = String(responseHeaders["Content-Range"] || responseHeaders["content-range"] || "");
+    var etag = String(responseHeaders["ETag"] || responseHeaders["etag"] || "");
+    var status = response.getResponseCode();
+
+    // Keep individual RPC responses comfortably below Apps Script's payload limits.
+    // Large files are fetched in byte ranges by the browser-side compatibility loader.
+    if (requestMethod !== "HEAD" && contentLength > 12 * 1024 * 1024) {
+      return {
+        status: 413,
+        contentType: "text/plain",
+        bodyBase64: Utilities.base64Encode("Large asset requires range requests."),
+        headers: {
+          "content-length": String(contentLength),
+          "accept-ranges": acceptRanges,
+          "content-range": contentRange,
+          "etag": etag
+        },
+        tooLarge: true,
+        rangeSupported: acceptRanges.toLowerCase() === "bytes",
+        totalBytes: contentLength
+      };
+    }
+
+    var bytes = requestMethod === "HEAD" ? [] : response.getContent();
+    if (bytes.length > 12 * 1024 * 1024) {
+      return {
+        status: 413,
+        contentType: "text/plain",
+        bodyBase64: Utilities.base64Encode("Large asset requires range requests."),
+        headers: { "accept-ranges": acceptRanges, "content-range": contentRange, "etag": etag },
+        tooLarge: true,
+        rangeSupported: acceptRanges.toLowerCase() === "bytes"
+      };
+    }
+
+    return {
+      status: status,
+      contentType: contentType,
+      bodyBase64: Utilities.base64Encode(bytes),
+      headers: {
+        "content-length": contentLength ? String(contentLength) : String(bytes.length),
+        "accept-ranges": acceptRanges,
+        "content-range": contentRange,
+        "etag": etag
+      }
+    };
+  } catch (error) {
+    return {
+      status: 502,
+      contentType: "text/plain",
+      bodyBase64: Utilities.base64Encode(String(error && error.message || "Google Apps Script could not fetch this game asset.")),
+      headers: {}
+    };
+  }
+}
+
 // Sets the tab icon. Wrapped so a bad icon can never break the page.
 function withIcon_(output) {
   try {
