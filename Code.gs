@@ -50,7 +50,8 @@ function sublevelProxyFetch(url, range, method) {
 
   var allowedHosts = ["raw.githubusercontent.com"];
   if (target.protocol !== "https:" || allowedHosts.indexOf(target.hostname.toLowerCase()) === -1 ||
-      target.username || target.password || target.port) {
+      target.username || target.password || target.port || target.search ||
+      !/\\.html?$/i.test(target.pathname)) {
     return { status: 403, contentType: "text/plain", bodyBase64: Utilities.base64Encode(Utilities.newBlob("Game asset host is not allowed.").getBytes()), headers: {} };
   }
 
