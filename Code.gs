@@ -38,8 +38,8 @@ function getAppHtml() {
   return appFile_().getContent();
 }
 
-// Fetch game assets through Google Apps Script for the top-level game tab.
-// This replaces the need for a Cloudflare game-hosting route for compatible games.
+// Fetch the small upstream game HTML document through Apps Script.
+// The game then loads its large static assets directly from its pinned raw GitHub source.
 function sublevelProxyFetch(url, range, method) {
   var target;
   try {
