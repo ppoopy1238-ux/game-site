@@ -1110,23 +1110,6 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
     message.textContent = "Preparing " + game.name + "…";
     content.replaceChildren();
 
-    // Unity WebGL games such as KSP require a real secure origin for Cache Storage.
-    // Serve KSP from the separate GitHub Pages origin instead of an opaque srcdoc ZIP frame.
-    // The game remains cross-origin from Sublevel, so allow-same-origin does not grant it
-    // access to the Sublevel page or its account/session data.
-    if (/^ports\/kerbal\.html$/i.test(game.slug)) {
-      const frame = document.createElement("iframe");
-      frame.title = game.name + " game";
-      frame.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-pointer-lock");
-      frame.setAttribute("allow", "autoplay; fullscreen; gamepad; clipboard-read; clipboard-write; pointer-lock");
-      frame.src = pagesBase + encodePath(game.slug);
-      content.replaceChildren(frame);
-      message.textContent = "";
-      document.title = game.name + " · Sublevel";
-      setCount(game.name + " opened from its secure GitHub Pages origin to support Unity Cache Storage.");
-      return;
-    }
-
     gameFetchController = new AbortController();
     try {
       await packageAndRun(game, generation);
