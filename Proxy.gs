@@ -65,13 +65,7 @@ function proxyTestBrowse(workerBase, destination, token) {
     throw new Error('Private and local network addresses are not supported.');
   }
 
-  var authToken = String(token || '').trim();
-  if (!authToken) {
-    throw new Error('Enter a current Sublevel sign-in token. The Worker browse route requires authentication.');
-  }
-
-  var endpoint = base + '/browse?url=' + encodeURIComponent(target) +
-    '&token=' + encodeURIComponent(authToken);
+  var endpoint = base + '/test-browse?url=' + encodeURIComponent(target);
 
   var response = UrlFetchApp.fetch(endpoint, {
     method: 'get',
