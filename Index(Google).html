@@ -1183,7 +1183,12 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
       if (remoteType && remoteType.indexOf("text/html") === -1) throw new Error("The game's source URL did not return an HTML start page.");
       html = await remoteResponse.text();
       (workerConfig.patches || []).forEach(patch => {
-        if (patch && patch.file === "index.html" && patch.find) html = html.split(patch.find).join(patch.replace || "");
+        // Preserve upstream absolute <base href> values. Without the service worker,
+        // the game must fetch its assets directly from the configured GitHub source.
+        const rewritesBase = patch && /href\\s*=|<base/i.test(patch.find || "") && /href\\s*=|<base/i.test(patch.replace || "");
+        if (patch && patch.file === "index.html" && patch.find && !rewritesBase) {
+          html = html.split(patch.find).join(patch.replace || "");
+        }
       });
       serviceWorkerCompat = {
         base: new URL(".", target).href,
@@ -1204,115 +1209,16 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
     if (serviceWorkerCompat) {
       const compatScript = parsed.createElement("script");
       compatScript.textContent = `(function(){
-        var BASE=${JSON.stringify(serviceWorkerCompat.base)}, ID=${JSON.stringify(serviceWorkerCompat.id)};
-        var ALLOWED=["raw.githubusercontent.com","cdn.jsdelivr.net","fastly.jsdelivr.net","gcore.jsdelivr.net"];
-        function targetFor(value){
-          var raw=value&&typeof value==="object"&&value.url?value.url:String(value||"");
-          if(/^(data:|blob:|javascript:|mailto:|tel:|about:|#)/i.test(raw))return null;
-          try{
-            var u=new URL(raw,BASE);
-            return u.protocol==="https:"&&ALLOWED.indexOf(u.hostname.toLowerCase())!==-1?u:null;
-          }catch(e){return null;}
-        }
-        function gas(url,range,method){
-          if(!window.opener||typeof window.opener.__sublevelGasProxyFetch!=="function"){
-            return Promise.reject(new Error("The Google Apps Script asset bridge is not connected. Keep the Sublevel launcher tab open."));
-          }
-          return window.opener.__sublevelGasProxyFetch(url,range||"",method||"GET");
-        }
-        if(window.fetch){
-          var nativeFetch=window.fetch.bind(window);
-          window.fetch=function(input,init){
-            var u=targetFor(input);
-            if(!u)return nativeFetch(input,init);
-            var method=String((init&&init.method)||(input instanceof Request?input.method:"GET")).toUpperCase();
-            if(method!=="GET"&&method!=="HEAD")return nativeFetch(input,init);
-            var headers=(init&&init.headers)||(input instanceof Request?input.headers:null);
-            var range="";
-            try{range=headers&&headers.get?headers.get("Range"):(headers&&(headers.Range||headers.range))||"";}catch(e){}
-            return gas(u.href,range,method);
-          };
-        }
-        if(window.XMLHttpRequest){
-          var proto=XMLHttpRequest.prototype, nativeOpen=proto.open, nativeSend=proto.send, nativeSet=proto.setRequestHeader;
-          proto.open=function(method,url,async){
-            var u=targetFor(url);
-            if(!u){this.__sublevelGas=null;return nativeOpen.apply(this,arguments);}
-            var verb=String(method||"GET").toUpperCase();
-            if(verb!=="GET"&&verb!=="HEAD"){this.__sublevelGas=null;return nativeOpen.apply(this,arguments);}
-            var state={url:u.href,method:verb,headers:{},readyState:1,status:0,statusText:"",response:null,text:"",headersOut:null,aborted:false};
-            this.__sublevelGas=state;
-            var self=this;
-            function prop(name,getter){try{Object.defineProperty(self,name,{configurable:true,get:getter});}catch(e){}}
-            prop("readyState",function(){return state.readyState;});
-            prop("status",function(){return state.status;});
-            prop("statusText",function(){return state.statusText;});
-            prop("responseURL",function(){return state.url;});
-            prop("response",function(){return state.response;});
-            prop("responseText",function(){return state.text;});
-            try{this.dispatchEvent(new Event("readystatechange"));}catch(e){}
-          };
-          proto.setRequestHeader=function(name,value){
-            if(this.__sublevelGas){this.__sublevelGas.headers[name]=value;return;}
-            return nativeSet.apply(this,arguments);
-          };
-          proto.send=function(){
-            var state=this.__sublevelGas;
-            if(!state)return nativeSend.apply(this,arguments);
-            var self=this;
-            var range=state.headers.Range||state.headers.range||"";
-            gas(state.url,range,state.method).then(function(response){
-              return response.arrayBuffer().then(function(buffer){
-                if(state.aborted)return;
-                state.status=response.status;state.statusText=response.statusText||"";
-                state.headersOut=response.headers;state.readyState=2;
-                self.dispatchEvent(new Event("readystatechange"));
-                var bytes=new Uint8Array(buffer), text="";
-                for(var i=0;i<bytes.length;i+=8192)text+=String.fromCharCode.apply(null,bytes.subarray(i,Math.min(i+8192,bytes.length)));
-                try{text=decodeURIComponent(escape(text));}catch(e){}
-                state.text=text;
-                var type=self.responseType||"";
-                if(type==="arraybuffer")state.response=buffer;
-                else if(type==="blob")state.response=new Blob([buffer],{type:response.headers.get("content-type")||""});
-                else if(type==="json"){try{state.response=JSON.parse(text);}catch(e){state.response=null;}}
-                else if(type==="document"){try{state.response=new DOMParser().parseFromString(text,"text/html");}catch(e){state.response=null;}}
-                else state.response=text;
-                state.readyState=3;self.dispatchEvent(new Event("readystatechange"));
-                try{self.dispatchEvent(new ProgressEvent("progress",{lengthComputable:true,loaded:bytes.length,total:bytes.length}));}catch(e){}
-                state.readyState=4;self.dispatchEvent(new Event("readystatechange"));
-                self.dispatchEvent(new Event("load"));self.dispatchEvent(new Event("loadend"));
-              });
-            }).catch(function(){
-              if(state.aborted)return;
-              state.status=0;state.statusText="";state.readyState=4;
-              self.dispatchEvent(new Event("readystatechange"));self.dispatchEvent(new Event("error"));self.dispatchEvent(new Event("loadend"));
-            });
-          };
-          var nativeAbort=proto.abort;
-          proto.abort=function(){
-            var state=this.__sublevelGas;
-            if(!state)return nativeAbort.apply(this,arguments);
-            state.aborted=true;state.readyState=0;
-            try{this.dispatchEvent(new Event("abort"));this.dispatchEvent(new Event("loadend"));}catch(e){}
-          };
-          proto.getResponseHeader=function(name){
-            var state=this.__sublevelGas;
-            return state&&state.headersOut?state.headersOut.get(name):null;
-          };
-          proto.getAllResponseHeaders=function(){
-            var state=this.__sublevelGas,result="";
-            if(state&&state.headersOut)state.headersOut.forEach(function(value,key){result+=key+": "+value+"\\r\\n";});
-            return result;
-          };
-        }
-        try{
-          if(window.IDBFactory&&IDBFactory.prototype){
-            var prefix=ID+":",factory=IDBFactory.prototype,oldOpen=factory.open,oldDelete=factory.deleteDatabase,oldDatabases=factory.databases;
+        var ID=${JSON.stringify(serviceWorkerCompat.id)};
+        try {
+          if (window.IDBFactory && IDBFactory.prototype) {
+            var prefix=ID+":", factory=IDBFactory.prototype;
+            var oldOpen=factory.open, oldDelete=factory.deleteDatabase, oldDatabases=factory.databases;
             factory.open=function(name){var args=[].slice.call(arguments);args[0]=prefix+name;return oldOpen.apply(this,args);};
             factory.deleteDatabase=function(name){var args=[].slice.call(arguments);args[0]=prefix+name;return oldDelete.apply(this,args);};
             if(oldDatabases)factory.databases=function(){return oldDatabases.call(this).then(function(list){return list.filter(function(db){return db.name.indexOf(prefix)===0;}).map(function(db){return{name:db.name.slice(prefix.length),version:db.version};});});};
           }
-        }catch(e){}
+        } catch(e) {}
       })();`;
       head.insertBefore(compatScript, baseTag.nextSibling);
     }
@@ -1401,11 +1307,9 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
       directWindow.document.open();
       directWindow.document.write(preparedHtml);
       directWindow.document.close();
-      // Keep the opener only for service-worker games: their compatibility shim
-      // calls back to Google Apps Script to retrieve remote assets. KSP needs no bridge.
-      if (!serviceWorkerCompat) {
-        try { directWindow.opener = null; } catch (e) {}
-      }
+      // All remote game assets load directly from the configured GitHub source;
+      // the top-level game tab no longer needs an opener bridge.
+      try { directWindow.opener = null; } catch (e) {}
       directWindow.addEventListener("beforeunload", () => {
         urlsForGame.forEach(url => URL.revokeObjectURL(url));
       }, { once: true });
