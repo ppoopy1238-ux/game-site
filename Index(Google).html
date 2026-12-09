@@ -1211,6 +1211,38 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
       const compatScript = parsed.createElement("script");
       compatScript.textContent = `(function(){
         var ID=${JSON.stringify(serviceWorkerCompat.id)};
+        // BTD6's upstream page tries to register a service worker from its
+        // GitHub Pages origin. Apps Script serves this document from Google's
+        // origin, so the browser correctly rejects that cross-origin worker.
+        // BTD6's CFG has isolate:false; its assets can instead load directly
+        // from the pinned raw GitHub base URL set on the document.
+        if (ID === "btd6" && navigator.serviceWorker) {
+          try {
+            var sw = navigator.serviceWorker;
+            var fakeRegistration = {
+              scope: location.href,
+              active: { state: "activated", postMessage: function(){} },
+              waiting: null,
+              installing: null,
+              unregister: function(){ return Promise.resolve(true); },
+              update: function(){ return Promise.resolve(this); }
+            };
+            Object.defineProperty(sw, "register", {
+              configurable: true,
+              value: function(){ return Promise.resolve(fakeRegistration); }
+            });
+            Object.defineProperty(sw, "ready", {
+              configurable: true,
+              get: function(){ return Promise.resolve(fakeRegistration); }
+            });
+            Object.defineProperty(sw, "controller", {
+              configurable: true,
+              get: function(){ return fakeRegistration.active; }
+            });
+          } catch (e) {
+            console.warn("Sublevel could not install the BTD6 service-worker compatibility shim.", e);
+          }
+        }
         try {
           if (window.IDBFactory && IDBFactory.prototype) {
             var prefix=ID+":", factory=IDBFactory.prototype;
@@ -1298,6 +1330,8 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
       requestAnimationFrame(tick);
     })();`;
     (parsed.body || parsed.documentElement).appendChild(fpsMonitor);
+    // The FPS badge is Sublevel's diagnostic overlay, not part of BTD6.
+    if (serviceWorkerCompat && serviceWorkerCompat.id === "btd6") fpsMonitor.remove();
 
     const preparedHtml = "<!doctype html>\n" + parsed.documentElement.outerHTML;
     if (directWindow && !directWindow.closed) {
