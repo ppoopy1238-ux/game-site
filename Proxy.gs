@@ -26,7 +26,7 @@ function withIcon_(output) {
  * this one; the proxyTestHealth/proxyTestBrowse functions can stay here.
  */
 function doGet(e) {
-  return HtmlService.createHtmlOutputFromFile('proxy')
+  return HtmlService.createHtmlOutputFromFile('Untitled')
     .setTitle('Sublevel Proxy Bridge Test')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
