@@ -1653,10 +1653,13 @@ async function fetchGame(g){
   return r.text();
 }
 function withSublevelFps(html){
-  if(typeof html!=="string"||/id=["']sublevel-fps-badge["']/.test(html))return html;
+  if(typeof html!=="string"||html.indexOf("sublevel-fps-badge")!==-1)return html;
   const script="<script>(function(){if(window.__sublevelFpsMonitor)return;window.__sublevelFpsMonitor=true;var badge=document.createElement('div');badge.id='sublevel-fps-badge';badge.style.cssText='position:fixed;top:10px;right:10px;z-index:2147483647;padding:7px 10px;border:1px solid rgba(255,255,255,.24);border-radius:8px;background:rgba(8,12,20,.82);color:#fff;font:600 12px/1.2 system-ui,sans-serif;box-shadow:0 2px 12px rgba(0,0,0,.28);cursor:pointer;user-select:none';var frames=0,last=performance.now(),fps='--',expanded=true;badge.textContent='FPS: --';badge.title='Click to minimize or restore FPS';badge.onclick=function(){expanded=!expanded;badge.textContent=expanded?'FPS: '+fps:'FPS'};(document.body||document.documentElement).appendChild(badge);function tick(now){frames++;var elapsed=now-last;if(elapsed>=500){fps=Math.round(frames*1000/elapsed);if(expanded)badge.textContent='FPS: '+fps;frames=0;last=now}requestAnimationFrame(tick)}requestAnimationFrame(tick)})();<\\/script>";
-  if(/<\\/body>/i.test(html))return html.replace(/<\\/body>/i,script+"</body>");
-  if(/<\\/html>/i.test(html))return html.replace(/<\\/html>/i,script+"</html>");
+  var lower=html.toLowerCase();
+  var bodyEnd=lower.lastIndexOf("</body>");
+  if(bodyEnd!==-1)return html.slice(0,bodyEnd)+script+html.slice(bodyEnd);
+  var htmlEnd=lower.lastIndexOf("</html>");
+  if(htmlEnd!==-1)return html.slice(0,htmlEnd)+script+html.slice(htmlEnd);
   return html+script;
 }
 async function play(g){
