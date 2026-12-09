@@ -1734,12 +1734,16 @@ function navigateWeb(value){
           const type=String(result.contentType||"").toLowerCase();
           if(type.includes("text/html")||type.includes("application/xhtml+xml")){
             frame.removeAttribute("src");
+            // srcdoc inherits the parent origin unless sandboxed to an opaque origin.
+            // Do not grant allow-same-origin to untrusted website HTML.
+            frame.setAttribute("sandbox","allow-scripts allow-forms allow-popups");
             frame.srcdoc=result.body||"";
-            $("#wnote").textContent="Loaded through Sublevel's Cloudflare proxy bridge. Some complex websites may still have compatibility limits.";
+            $("#wnote").textContent="Loaded through Sublevel's Cloudflare proxy bridge. The isolated iframe protects Sublevel's session; some complex websites may still have compatibility limits.";
           }else{
             // Keep binary/media responses on the Worker URL; Apps Script is
             // intentionally used for HTML, not to buffer binary downloads.
             frame.removeAttribute("srcdoc");
+            frame.setAttribute("sandbox",WFRAME_ATTRS.sandbox);
             frame.src=wurl;
             $("#wnote").textContent="This file type is being opened directly through the authenticated Cloudflare proxy.";
           }
@@ -1752,6 +1756,7 @@ function navigateWeb(value){
           store.get("eng","ddg"),searchType);
     }else{
       // Direct Worker fallback for non-Apps-Script previews.
+      frame.setAttribute("sandbox",WFRAME_ATTRS.sandbox);
       frame.src=wurl;
       $("#wnote").textContent="Opening directly through the Cloudflare Worker. The Apps Script bridge is available in the deployed Google version.";
     }
