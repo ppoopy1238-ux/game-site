@@ -800,12 +800,49 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
   let gameFetchController = null;
   let zipLibraryPromise = null;
   let treePromise = null;
+  let normalGameKeysPromise = null;
   let originalTitle = document.title;
 
   function setCount(text) { $("emuCount").textContent = text; }
   function slugTitle(path) {
     const name = path.split("/").pop().replace(/\.html?$/i, "");
     return name.replace(/[-_]+/g, " ").replace(/\b[a-z]/g, c => c.toUpperCase());
+  }
+  function normalGameKey(value) {
+    const parts = String(value || "").replace(/\\/g, "/").split("/");
+    let leaf = parts.pop() || "";
+    if (/^index\.html?$/i.test(leaf) && parts.length) leaf = parts.pop();
+    return leaf.replace(/\.html?$/i, "").replace(/^\d+[-_. ]*/, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  }
+  async function loadNormalGameKeys() {
+    if (normalGameKeysPromise) return normalGameKeysPromise;
+    normalGameKeysPromise = (async () => {
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem("sublevel.src") || "{}"); } catch (_) {}
+      const owner = saved.owner || "ppoopy1238-ux";
+      const repository = saved.repo || "game-site";
+      const folder = String(saved.folder === undefined ? "games" : (saved.folder || "")).replace(/^\\/+|\\/+$/g, "");
+      const branch = saved.branch || "main";
+      const url = "https://api.github.com/repos/" + encodeURIComponent(owner) + "/" + encodeURIComponent(repository) + "/git/trees/" + encodeURIComponent(branch) + "?recursive=1";
+      const response = await fetch(url, { headers: { "Accept": "application/vnd.github+json" }, cache: "no-store" });
+      if (!response.ok) throw new Error("Normal game library returned HTTP " + response.status);
+      const data = await response.json();
+      if (data.truncated) throw new Error("Normal game library list was truncated.");
+      const prefix = folder ? folder + "/" : "";
+      const keys = new Set();
+      (data.tree || []).forEach(item => {
+        if (item.type !== "blob" || !/\.html?$/i.test(item.path)) return;
+        if (prefix && !item.path.startsWith(prefix)) return;
+        if (!prefix && /^index\.html?$/i.test(item.path)) return;
+        const key = normalGameKey(item.path);
+        if (key) keys.add(key);
+      });
+      return keys;
+    })().catch(error => {
+      console.warn("Sublevel duplicate game check:", error && error.message || error);
+      return new Set();
+    });
+    return normalGameKeysPromise;
   }
   function encodePath(path) {
     return path.split("/").map(part => encodeURIComponent(part)).join("/");
@@ -835,6 +872,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
       const data = await response.json();
       if (data.truncated) throw new Error("GitHub returned an incomplete game list.");
       allFiles = (data.tree || []).filter(item => item.type === "blob" && item.path.startsWith("ports/"));
+      const normalKeys = await loadNormalGameKeys();
       const byPath = new Map(allFiles.map(file => [file.path.toLowerCase(), file]));
       const entries = new Map();
       allFiles.forEach(file => {
@@ -846,7 +884,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
           entries.set(path.toLowerCase(), { entryPath: path, folder: folder });
         }
       });
-      games = Array.from(entries.values()).filter(item => byPath.has(item.entryPath.toLowerCase())).map(item => {
+      const discovered = Array.from(entries.values()).filter(item => byPath.has(item.entryPath.toLowerCase())).map(item => {
         const meta = knownByPath.get(item.entryPath.toLowerCase());
         const title = meta ? meta[0] : slugTitle(item.entryPath);
         return {
@@ -856,10 +894,18 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
           category: meta ? meta[2] : "Community ports",
           description: meta ? meta[3] : "Browser game from the Slyr Games repository."
         };
-      }).sort((a, b) => a.name.localeCompare(b.name));
-      if (!games.length) throw new Error("No playable HTML games were found in the repository's ports folder.");
+      });
+      const duplicateGames = discovered.filter(game =>
+        normalKeys.has(normalGameKey(game.name)) ||
+        normalKeys.has(normalGameKey(game.slug))
+      );
+      games = discovered.filter(game =>
+        !normalKeys.has(normalGameKey(game.name)) &&
+        !normalKeys.has(normalGameKey(game.slug))
+      ).sort((a, b) => a.name.localeCompare(b.name));
+      if (!games.length) throw new Error("No unique playable HTML games were found in the repository's ports folder.");
       render();
-      setCount(games.length + " games found in Slyr Games · Select a game to package and launch it.");
+      setCount(games.length + " unique games found in Slyr Games · " + duplicateGames.length + " already in Games hidden · Select a game to package and launch it.");
       return games;
     })().catch(error => {
       treePromise = null;
@@ -1035,6 +1081,37 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
     const htmlFile = extracted.file(entryName);
     if (!htmlFile) throw new Error("The HTML run file could not be found inside the generated ZIP.");
     let html = await htmlFile.async("text");
+    let serviceWorkerCompat = null;
+    const serviceWorkerEntry = game.folder ? extracted.file(game.folder + "/sw.js") : null;
+    if (serviceWorkerEntry && /navigator\\s*\\.\\s*serviceWorker\\s*\\.\\s*register/i.test(html)) {
+      const workerSource = await serviceWorkerEntry.async("text");
+      const configMatch = workerSource.match(/const\\s+CFG\\s*=\\s*(\\{[\\s\\S]*?\\});/);
+      if (!configMatch) throw new Error("This game uses a service worker, but its proxy configuration could not be read.");
+      let workerConfig;
+      try { workerConfig = JSON.parse(configMatch[1]); }
+      catch (_) { throw new Error("This game's service-worker configuration is not valid JSON."); }
+      if (workerConfig.isolate) {
+        throw new Error("This game requires cross-origin isolation (COOP/COEP headers). The ZIP player cannot provide those headers inside its embedded document.");
+      }
+      if (!workerConfig.base) throw new Error("This game's service-worker configuration is missing its source URL.");
+      const proxy = typeof window.workerBase === "function" ? window.workerBase() : "";
+      const token = window.sublevelToken || sessionStorage.getItem("sublevel.auth") || "";
+      if (!proxy || !token) throw new Error("Sign in and configure the Sublevel Cloudflare Worker to run this service-worker game.");
+      const target = new URL(workerConfig.start || "index.html", workerConfig.base).href;
+      const browseUrl = proxy + "/browse?url=" + encodeURIComponent(target) + "&token=" + encodeURIComponent(token);
+      message.textContent = "Preparing the service-worker compatibility layer…";
+      const remoteResponse = await fetch(browseUrl, { credentials: "omit", signal: gameFetchController.signal });
+      if (!remoteResponse.ok) throw new Error("The Cloudflare game proxy could not load the game source (HTTP " + remoteResponse.status + ").");
+      const remoteType = remoteResponse.headers.get("content-type") || "";
+      if (remoteType && remoteType.indexOf("text/html") === -1) throw new Error("The game's source URL did not return an HTML start page.");
+      html = await remoteResponse.text();
+      serviceWorkerCompat = {
+        base: new URL(".", target).href,
+        worker: proxy.replace(/\\/$/, ""),
+        token: token,
+        id: workerConfig.id || game.name
+      };
+    }
     const parsed = new DOMParser().parseFromString(html, "text/html");
     let head = parsed.head;
     if (!head) {
@@ -1043,8 +1120,50 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
     }
     const baseTag = parsed.createElement("base");
     const pagesPath = game.folder ? game.folder + "/" : "ports/";
-    baseTag.href = pagesBase + pagesPath;
+    baseTag.href = serviceWorkerCompat ? serviceWorkerCompat.base : pagesBase + pagesPath;
     head.insertBefore(baseTag, head.firstChild);
+
+    if (serviceWorkerCompat) {
+      const compatScript = parsed.createElement("script");
+      compatScript.textContent = `(function(){
+        var BASE=${JSON.stringify(serviceWorkerCompat.base)}, WORKER=${JSON.stringify(serviceWorkerCompat.worker)}, TOKEN=${JSON.stringify(serviceWorkerCompat.token)}, ID=${JSON.stringify(serviceWorkerCompat.id)};
+        var WORKER_ORIGIN; try { WORKER_ORIGIN = new URL(WORKER).origin; } catch (_) { WORKER_ORIGIN = ""; }
+        function proxyUrl(value) {
+          var raw = value && typeof value === "object" && value.url ? value.url : String(value || "");
+          if (/^(data:|blob:|javascript:|mailto:|tel:|about:|#)/i.test(raw)) return raw;
+          var target; try { target = new URL(raw, BASE); } catch (_) { return raw; }
+          if (target.protocol !== "http:" && target.protocol !== "https:") return raw;
+          if (WORKER_ORIGIN && target.origin === WORKER_ORIGIN) return target.href;
+          return WORKER + "/browse?url=" + encodeURIComponent(target.href) + "&token=" + encodeURIComponent(TOKEN);
+        }
+        if (window.fetch) {
+          var originalFetch = window.fetch.bind(window);
+          window.fetch = function(input, init) {
+            var next = proxyUrl(input);
+            if (input instanceof Request) return originalFetch(new Request(next, input), init);
+            return originalFetch(next, init);
+          };
+        }
+        if (window.XMLHttpRequest) {
+          var originalOpen = XMLHttpRequest.prototype.open;
+          XMLHttpRequest.prototype.open = function(method, url) {
+            var args = Array.prototype.slice.call(arguments);
+            args[1] = proxyUrl(url);
+            return originalOpen.apply(this, args);
+          };
+        }
+        try {
+          if (window.IDBFactory && IDBFactory.prototype) {
+            var prefix = ID + ":", factory = IDBFactory.prototype;
+            var oldOpen = factory.open, oldDelete = factory.deleteDatabase, oldDatabases = factory.databases;
+            factory.open = function(name) { var args = Array.prototype.slice.call(arguments); args[0] = prefix + name; return oldOpen.apply(this, args); };
+            factory.deleteDatabase = function(name) { var args = Array.prototype.slice.call(arguments); args[0] = prefix + name; return oldDelete.apply(this, args); };
+            if (oldDatabases) factory.databases = function() { return oldDatabases.call(this).then(function(list) { return list.filter(function(db) { return db.name.indexOf(prefix) === 0; }).map(function(db) { return { name: db.name.slice(prefix.length), version: db.version }; }); }); };
+          }
+        } catch (_) {}
+      })();`;
+      head.insertBefore(compatScript, baseTag.nextSibling);
+    }
 
     const stylesheets = Array.from(parsed.querySelectorAll('link[rel~="stylesheet"][href]'));
     for (const link of stylesheets) {
