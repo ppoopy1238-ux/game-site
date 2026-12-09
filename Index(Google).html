@@ -1389,8 +1389,15 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
         if (!directWindow || directWindow.closed) throw new Error("The BTD6 game tab was blocked. Allow pop-ups and select BTD6 again.");
         message.textContent = "Loading the original BTD6 Unity page through Google Apps Script…";
         const sourceUrl = "https://raw.githubusercontent.com/SomeRandomFella/portsandrips/9546494b3052e8e078fb28df7430ac35f42a8787/btd6/index.html";
-        const response = await sublevelGasResponse(sourceUrl, { method: "GET" });
-        if (!response.ok) throw new Error("Google Apps Script could not retrieve the BTD6 game page (HTTP " + response.status + ").");
+        // Fetch the public game HTML directly from raw GitHub. This page is public
+        // and does not need a Sublevel login token or the Apps Script proxy bridge.
+        const response = await fetch(sourceUrl, {
+          method: "GET",
+          mode: "cors",
+          credentials: "omit",
+          cache: "no-store"
+        });
+        if (!response.ok) throw new Error("Could not retrieve the public BTD6 game page from GitHub (HTTP " + response.status + ").");
         const gameHtml = await response.text();
         if (!/createUnityInstance|unity-canvas/i.test(gameHtml)) throw new Error("The retrieved BTD6 page did not contain the Unity game.");
         if (!isCurrentLoad(generation)) return;
