@@ -1,36 +1,13 @@
 /**
- * Standalone Sublevel proxy bridge test.
- * Add this file as Proxy.gs in a SEPARATE Google Apps Script project.
- * It does not modify or replace Code.gs.
+ * Sublevel Apps Script ↔ Cloudflare proxy bridge.
+ * Add this as Proxy.gs alongside the existing main Code.gs.
+ * Code.gs remains the only file that defines doGet(e).
  *
- * The browser calls these functions with google.script.run. Apps Script then
- * calls Cloudflare server-to-server, so the iframe itself is populated with
- * returned HTML (srcdoc), not a Cloudflare URL.
+ * The browser calls these functions with google.script.run. Apps Script
+ * fetches authenticated HTML from the Cloudflare Worker and returns it for
+ * the main site's iframe srcdoc. Rewritten page assets/links continue through
+ * the authenticated Cloudflare /browse and /search routes.
  */
-
-// Fallback icon helper for launcher Code.gs files that call withIcon_().
-function withIcon_(output) {
-  try {
-    output.setFaviconUrl('https://ssl.gstatic.com/docs/doclist/images/drive_2022q3_32dp.png');
-  } catch (e) {}
-  return output;
-}
-
-/**
- * Web-app entry point for the standalone proxy test.
- * In the Apps Script project, add the repository's proxy.html as an HTML
- * file named "proxy" (without the .html extension).
- *
- * IMPORTANT: This project must have only one doGet(e) function. If you also
- * copy the main Sublevel Code.gs, keep its launcher doGet instead and remove
- * this one; the proxyTestHealth/proxyTestBrowse functions can stay here.
- */
-function doGet(e) {
-  return HtmlService.createHtmlOutputFromFile('Untitled')
-    .setTitle('Sublevel Proxy Bridge Test')
-    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
-    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
-}
 
 var PROXY_TEST_DEFAULT_WORKER = 'https://sublevel-proxy.ppoopy1238.workers.dev';
 var PROXY_TEST_MAX_BYTES = 2800000;
@@ -118,4 +95,102 @@ function proxyTestResult_(response) {
     truncated: truncated,
     bytes: bytes
   };
+}
+
+
+/**
+ * Production bridge used by Index(Google).html.
+ * kind: "browse" or "search"
+ */
+function sublevelProxyFetch(kind, workerBase, value, token, engine, searchType) {
+  var base = sublevelProxyValidateWorker_(workerBase);
+  var session = String(token || '').trim();
+  if (!session || session.length > 4096) {
+    throw new Error('Your Sublevel session is missing. Please sign in again.');
+  }
+
+  var endpoint;
+  if (kind === 'search') {
+    var query = String(value || '').trim();
+    if (!query) throw new Error('Enter a search term.');
+    if (query.length > 300) throw new Error('Search query is too long.');
+    var allowedTypes = ['web', 'images', 'videos', 'news', 'maps'];
+    var type = allowedTypes.indexOf(String(searchType || 'web')) >= 0
+      ? String(searchType || 'web') : 'web';
+    var allowedEngines = ['ddg', 'google', 'bing', 'wiki'];
+    var selectedEngine = allowedEngines.indexOf(String(engine || 'ddg')) >= 0
+      ? String(engine || 'ddg') : 'ddg';
+    endpoint = base + '/search?q=' + encodeURIComponent(query) +
+      '&engine=' + encodeURIComponent(selectedEngine) +
+      '&type=' + encodeURIComponent(type) +
+      '&token=' + encodeURIComponent(session);
+  } else if (kind === 'browse') {
+    var destination = String(value || '').trim();
+    if (!/^https?:\\/\\/[^\\s]+$/i.test(destination) || /[\\r\\n]/.test(destination)) {
+      throw new Error('Enter a complete website address.');
+    }
+    var authority = destination.match(/^https?:\\/\\/([^/?#]+)/i);
+    if (!authority || authority[1].indexOf('@') !== -1) {
+      throw new Error('Website addresses containing usernames or passwords are not supported.');
+    }
+    endpoint = base + '/browse?url=' + encodeURIComponent(destination) +
+      '&token=' + encodeURIComponent(session);
+  } else {
+    throw new Error('Unknown Sublevel proxy request.');
+  }
+
+  var response = UrlFetchApp.fetch(endpoint, {
+    method: 'get',
+    muteHttpExceptions: true,
+    followRedirects: false,
+    headers: {
+      'Accept': 'text/html,application/xhtml+xml,application/json;q=0.9,*/*;q=0.8',
+      'Cache-Control': 'no-cache'
+    }
+  });
+
+  var status = response.getResponseCode();
+  var headers = response.getAllHeaders();
+  var contentType = '';
+  Object.keys(headers).some(function(key) {
+    if (String(key).toLowerCase() === 'content-type') {
+      contentType = String(headers[key]);
+      return true;
+    }
+    return false;
+  });
+
+  var body = response.getContentText() || '';
+  var bytes = Utilities.newBlob(body).getBytes().length;
+  var maxBytes = 2800000;
+  if (bytes > maxBytes) {
+    return {
+      ok: false,
+      status: 413,
+      contentType: contentType,
+      body: '',
+      error: 'This page is too large for the Apps Script bridge. Try a lighter page.',
+      bytes: bytes
+    };
+  }
+
+  return {
+    ok: status >= 200 && status < 300,
+    status: status,
+    contentType: contentType,
+    body: body,
+    bytes: bytes,
+    error: status >= 200 && status < 300 ? '' :
+      (status === 401 ? 'Your session expired. Please sign in again.' :
+       'Cloudflare proxy returned HTTP ' + status + '.')
+  };
+}
+
+function sublevelProxyValidateWorker_(value) {
+  var raw = String(value || PROXY_TEST_DEFAULT_WORKER).trim().replace(/\\/+$/, '');
+  var match = raw.match(/^https:\\/\\/([a-z0-9.-]+)$/i);
+  if (!match || !/\\.workers\\.dev$/i.test(match[1])) {
+    throw new Error('Enter the HTTPS Cloudflare Worker URL ending in .workers.dev.');
+  }
+  return 'https://' + match[1].toLowerCase();
 }
