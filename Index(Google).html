@@ -1703,15 +1703,58 @@ function navigateWeb(value){
   const base=workerBase();
   const address=isWebAddress(text);
   if(base){
-    wurl=address?workerRoute("browse",normalizeWebAddress(text)):
-      workerRoute("search",text,searchType);
+    const kind=address?"browse":"search";
+    const destination=address?normalizeWebAddress(text):text;
+    // Keep the real Worker URL for tab state and as a fallback for non-HTML files.
+    wurl=address?workerRoute("browse",destination):workerRoute("search",text,searchType);
     $("#wq").value=text;setTabTitle(text);
-    
-    $("#wframe").src=wurl;
-    $("#wnote").textContent=address?
-      "Loading website through Sublevel's proxy. Some complex sites may not be fully compatible.":
-      "Searching "+searchType+" through Sublevel's proxy.";
     $("#web").classList.add("on");
+    const frame=wtabs[wcur].f;
+    const requestId=(frame._sublevelRequest||0)+1;
+    frame._sublevelRequest=requestId;
+    $("#wnote").textContent=address?
+      "Connecting to Cloudflare through the Google Apps Script proxy bridge…":
+      "Searching through the Google Apps Script proxy bridge…";
+
+    // Apps Script performs the Worker request server-side, avoiding browser
+    // CORS issues. The returned HTML is placed into this tab's iframe.
+    if(typeof google!=="undefined"&&google.script&&google.script.run){
+      google.script.run
+        .withSuccessHandler(function(result){
+          if(!frame.isConnected||frame._sublevelRequest!==requestId)return;
+          if(!result||!result.ok){
+            if(result&&result.status===401){
+              window.sublevelToken="";
+              try{sessionStorage.removeItem("sublevel.auth")}catch(e){}
+              showLogin("Your session expired. Please sign in again.");
+            }
+            $("#wnote").textContent=(result&&result.error)||"The proxy could not load this page.";
+            return;
+          }
+          const type=String(result.contentType||"").toLowerCase();
+          if(type.includes("text/html")||type.includes("application/xhtml+xml")){
+            frame.removeAttribute("src");
+            frame.srcdoc=result.body||"";
+            $("#wnote").textContent="Loaded through Sublevel's Cloudflare proxy bridge. Some complex websites may still have compatibility limits.";
+          }else{
+            // Keep binary/media responses on the Worker URL; Apps Script is
+            // intentionally used for HTML, not to buffer binary downloads.
+            frame.removeAttribute("srcdoc");
+            frame.src=wurl;
+            $("#wnote").textContent="This file type is being opened directly through the authenticated Cloudflare proxy.";
+          }
+        })
+        .withFailureHandler(function(error){
+          if(!frame.isConnected||frame._sublevelRequest!==requestId)return;
+          $("#wnote").textContent="Proxy bridge error: "+(error&&error.message||error);
+        })
+        .sublevelProxyFetch(kind,base,destination,window.sublevelToken||"",
+          store.get("eng","ddg"),searchType);
+    }else{
+      // Direct Worker fallback for non-Apps-Script previews.
+      frame.src=wurl;
+      $("#wnote").textContent="Opening directly through the Cloudflare Worker. The Apps Script bridge is available in the deployed Google version.";
+    }
     return;
   }
   const p=store.get("prox",DEFAULT_PROX).trim(),raw=p.includes("%q"),tpl=raw||p.includes("%s");
@@ -1724,7 +1767,6 @@ function navigateWeb(value){
     else{wurl=p;try{navigator.clipboard.writeText(text)}catch(e){}}
   }else wurl=url;
   $("#wq").value=text;setTabTitle(text);
-  
   $("#wframe").src=wurl;
   $("#wnote").textContent=p&&!tpl?
     "Your search was copied. Paste it into the proxy's search bar. Use a Worker URL in Settings for integrated search and browsing.":
@@ -1740,7 +1782,7 @@ $("#wclose").onclick=()=>{
   $("#wq").value="";$("#wnote").textContent="";$("#wtabs").innerHTML="";
 };
 $("#wgo").onclick=()=>navigateWeb($("#wq").value);
-$("#wrefresh").onclick=()=>{const f=wtabs[wcur]&&wtabs[wcur].f;if(f){try{f.contentWindow.location.reload()}catch(e){if(f.src)f.src=f.src}}};
+$("#wrefresh").onclick=()=>{const t=wtabs[wcur];if(t){if(t.q)navigateWeb(t.q);else if(t.url){t.f.removeAttribute("srcdoc");t.f.src=t.url}}};
 $("#wback").onclick=()=>{const f=wtabs[wcur]&&wtabs[wcur].f;if(f){try{f.contentWindow.history.back()}catch(e){}}};
 $("#wforward").onclick=()=>{const f=wtabs[wcur]&&wtabs[wcur].f;if(f){try{f.contentWindow.history.forward()}catch(e){}}};
 $("#whome").onclick=()=>{newTab();$("#web").classList.add("on");$("#wq").focus()};
