@@ -113,7 +113,7 @@ function launcherHtml_() {
     '    w.document.head.appendChild(bridge);',
     '   }catch(err){say("The proxy bridge could not be attached: "+(err&&err.message||err),true)}',
     '   say("");reset();',
-    '   try{window.top.location.replace("https://www.google.com/")}catch(err){}',
+    '   say("Sublevel is open in the new tab. Keep this launcher tab open for the Apps Script proxy bridge.");',
     '  })',
     '  .withFailureHandler(function(err){say("Could not load: "+(err&&err.message||err),true);reset();try{w.close()}catch(x){}})',
     '  .getAppHtml();',
