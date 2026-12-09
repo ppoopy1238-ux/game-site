@@ -45,18 +45,18 @@ function sublevelProxyFetch(url, range, method) {
   try {
     target = new URL(String(url || ""));
   } catch (e) {
-    return { status: 400, contentType: "text/plain", bodyBase64: Utilities.base64Encode("Invalid URL"), headers: {} };
+    return { status: 400, contentType: "text/plain", bodyBase64: Utilities.base64Encode(Utilities.newBlob("Invalid URL").getBytes()), headers: {} };
   }
 
   var allowedHosts = ["raw.githubusercontent.com"];
   if (target.protocol !== "https:" || allowedHosts.indexOf(target.hostname.toLowerCase()) === -1 ||
       target.username || target.password || target.port) {
-    return { status: 403, contentType: "text/plain", bodyBase64: Utilities.base64Encode("Game asset host is not allowed."), headers: {} };
+    return { status: 403, contentType: "text/plain", bodyBase64: Utilities.base64Encode(Utilities.newBlob("Game asset host is not allowed.").getBytes()), headers: {} };
   }
 
   var requestMethod = String(method || "GET").toUpperCase();
   if (requestMethod !== "GET" && requestMethod !== "HEAD") {
-    return { status: 405, contentType: "text/plain", bodyBase64: Utilities.base64Encode("Only GET and HEAD are supported."), headers: {} };
+    return { status: 405, contentType: "text/plain", bodyBase64: Utilities.base64Encode(Utilities.newBlob("Only GET and HEAD are supported.").getBytes()), headers: {} };
   }
 
   var requestHeaders = {};
@@ -84,7 +84,7 @@ function sublevelProxyFetch(url, range, method) {
       return {
         status: 413,
         contentType: contentType,
-        bodyBase64: Utilities.base64Encode("Large asset requires range requests."),
+        bodyBase64: Utilities.base64Encode(Utilities.newBlob("Large asset requires range requests.").getBytes()),
         headers: {
           "content-length": String(contentLength),
           "accept-ranges": acceptRanges,
@@ -124,7 +124,7 @@ function sublevelProxyFetch(url, range, method) {
     return {
       status: 502,
       contentType: "text/plain",
-      bodyBase64: Utilities.base64Encode(String(error && error.message || "Google Apps Script could not fetch this game asset.")),
+      bodyBase64: Utilities.base64Encode(Utilities.newBlob(String(error && error.message || "Google Apps Script could not fetch this game asset.")).getBytes()),
       headers: {}
     };
   }
