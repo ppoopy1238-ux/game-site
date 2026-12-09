@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Sublevel Proxy Bridge Test</title>
+  <style>
+    :root{color-scheme:dark;--bg:#07101d;--panel:#101d30;--line:#263c59;--muted:#91a5bd;--cyan:#42d9f5;--red:#ff8585;--green:#63e6ad}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(900px 500px at 80% -10%,#173653 0,transparent 60%),var(--bg);color:#e8f1fc;font:14px/1.5 system-ui,Segoe UI,sans-serif}
+    main{max-width:1180px;margin:32px auto;padding:0 18px}
+    h1{margin:0;font-size:26px;letter-spacing:-.5px}p{color:var(--muted)}
+    .panel{background:rgba(16,29,48,.94);border:1px solid var(--line);border-radius:14px;padding:18px;margin:18px 0;box-shadow:0 16px 48px #0004}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    label{display:block;color:#b9c9dc;font-size:12px;margin:0 0 6px}
+    input{width:100%;background:#081321;color:#eef6ff;border:1px solid #314967;border-radius:8px;padding:11px;font:inherit;min-width:0}
+    button{background:linear-gradient(135deg,#42d9f5,#7485ff);color:#06111d;border:0;border-radius:8px;padding:11px 16px;font-weight:750;cursor:pointer}
+    button.secondary{background:#1b304a;color:#dcecff;border:1px solid #38516e}
+    button:disabled{opacity:.55;cursor:wait}
+    .actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+    #status{padding:10px 12px;border-radius:8px;background:#091625;color:var(--muted);white-space:pre-wrap;overflow-wrap:anywhere}
+    #status.ok{color:var(--green)}#status.err{color:var(--red)}
+    .viewer{padding:0;overflow:hidden}
+    .viewerHead{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:10px;align-items:center}
+    iframe{display:block;width:100%;height:68vh;border:0;background:white}
+    pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;background:#081321;border:1px solid var(--line);border-radius:8px;padding:12px;color:#d7e7f8}
+    .small{font-size:12px;color:var(--muted)}
+    @media(max-width:720px){.grid{grid-template-columns:1fr}main{margin:18px auto}iframe{height:60vh}}
+  </style>
+</head>
+<body>
+<main>
+  <h1>Sublevel Proxy Bridge Test</h1>
+  <p>Tests the Cloudflare Worker through Google Apps Script. The page content is returned by Apps Script and rendered in an iframe using <code>srcdoc</code>; the iframe is not navigated to the Worker URL.</p>
+
+  <section class="panel">
+    <div class="grid">
+      <div>
+        <label for="worker">Cloudflare Worker base URL</label>
+        <input id="worker" value="https://sublevel-proxy.ppoopy1238.workers.dev" autocomplete="url">
+      </div>
+      <div>
+        <label for="target">Website to test</label>
+        <input id="target" value="https://example.com" autocomplete="url">
+      </div>
+      <div style="grid-column:1/-1">
+        <label for="token">Sublevel session token (required for /browse)</label>
+        <input id="token" type="password" placeholder="Paste a current signed-in Sublevel token">
+        <div class="small">The token is sent from Apps Script to your Worker. It is not saved by this test page.</div>
+      </div>
+    </div>
+    <div class="actions">
+      <button id="health" type="button">Test Worker health</button>
+      <button id="browse" type="button">Fetch website through Apps Script</button>
+      <button id="clear" class="secondary" type="button">Clear result</button>
+    </div>
+    <p id="status" role="status" aria-live="polite">Ready. Start with the health check.</p>
+  </section>
+
+  <section class="panel viewer">
+    <div class="viewerHead"><strong>Rendered website</strong><span class="small" id="meta">No page loaded</span></div>
+    <iframe id="result" title="Proxied website content" sandbox="allow-scripts allow-forms allow-popups"></iframe>
+  </section>
+
+  <section class="panel">
+    <strong>Raw response / errors</strong>
+    <pre id="raw">No response yet.</pre>
+  </section>
+  <p class="small">Note: the Worker still handles rewritten images, scripts, stylesheets, and links. Those resources may make direct requests to the Worker after the initial HTML is placed in the iframe. This test hides the Worker URL from the iframe's src attribute; it does not make the Worker endpoint secret.</p>
+</main>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const frame=$('result');
+  const status=$('status');
+  const raw=$('raw');
+  const meta=$('meta');
+  function say(message,type){
+    status.textContent=message;
+    status.className=type||'';
+  }
+  function busy(on){
+    $('health').disabled=on;
+    $('browse').disabled=on;
+  }
+  function showResponse(result){
+    const body=String(result.body||'');
+    meta.textContent='HTTP '+result.status+' · '+(result.contentType||'unknown content type')+' · '+result.bytes+' bytes';
+    raw.textContent=body.slice(0,50000)+(body.length>50000?'\n… response preview clipped …':'');
+    if(result.truncated){
+      say('The response exceeded the Apps Script bridge limit and was clipped. Try a smaller page.', 'err');
+      frame.srcdoc='<p style="font:16px system-ui;padding:24px">Response was too large to render completely.</p>';
+      return;
+    }
+    if(result.ok && /text\/html|application\/xhtml/i.test(result.contentType||'')){
+      frame.srcdoc=body;
+      say('Success: Apps Script received the HTML from Cloudflare and placed it into the iframe using srcdoc.', 'ok');
+    }else{
+      frame.srcdoc='';
+      say('Worker responded with HTTP '+result.status+'. See the raw response below.', result.ok?'':'err');
+    }
+  }
+  $('health').onclick=function(){
+    busy(true);say('Calling the Worker health endpoint from Google Apps Script…');
+    google.script.run
+      .withSuccessHandler(function(result){busy(false);showResponse(result);if(result.ok)say('Worker health check passed. The call was made server-side by Apps Script.','ok');})
+      .withFailureHandler(function(error){busy(false);say(error&&error.message||String(error),'err');raw.textContent=error&&error.stack||String(error);})
+      .proxyTestHealth($('worker').value);
+  };
+  $('browse').onclick=function(){
+    const target=$('target').value.trim();
+    if(!target){say('Enter a website address first.','err');return;}
+    busy(true);say('Google Apps Script is calling Cloudflare and waiting for the rewritten page…');
+    google.script.run
+      .withSuccessHandler(function(result){busy(false);showResponse(result);})
+      .withFailureHandler(function(error){busy(false);say(error&&error.message||String(error),'err');raw.textContent=error&&error.stack||String(error);})
+      .proxyTestBrowse($('worker').value,target,$('token').value);
+  };
+  $('clear').onclick=function(){
+    frame.srcdoc='';raw.textContent='No response yet.';meta.textContent='No page loaded';say('Cleared.');
+  };
+})();
+</script>
+</body>
+</html>
