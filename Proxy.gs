@@ -8,6 +8,22 @@
  * returned HTML (srcdoc), not a Cloudflare URL.
  */
 
+/**
+ * Web-app entry point for the standalone proxy test.
+ * In the Apps Script project, add the repository's proxy.html as an HTML
+ * file named "proxy" (without the .html extension).
+ *
+ * IMPORTANT: This project must have only one doGet(e) function. If you also
+ * copy the main Sublevel Code.gs, keep its launcher doGet instead and remove
+ * this one; the proxyTestHealth/proxyTestBrowse functions can stay here.
+ */
+function doGet(e) {
+  return HtmlService.createHtmlOutputFromFile('proxy')
+    .setTitle('Sublevel Proxy Bridge Test')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
 var PROXY_TEST_DEFAULT_WORKER = 'https://sublevel-proxy.ppoopy1238.workers.dev';
 var PROXY_TEST_MAX_BYTES = 2800000;
 
