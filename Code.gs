@@ -48,12 +48,7 @@ function sublevelProxyFetch(url, range, method) {
     return { status: 400, contentType: "text/plain", bodyBase64: Utilities.base64Encode("Invalid URL"), headers: {} };
   }
 
-  var allowedHosts = [
-    "raw.githubusercontent.com",
-    "cdn.jsdelivr.net",
-    "fastly.jsdelivr.net",
-    "gcore.jsdelivr.net"
-  ];
+  var allowedHosts = ["raw.githubusercontent.com"];
   if (target.protocol !== "https:" || allowedHosts.indexOf(target.hostname.toLowerCase()) === -1 ||
       target.username || target.password || target.port) {
     return { status: 403, contentType: "text/plain", bodyBase64: Utilities.base64Encode("Game asset host is not allowed."), headers: {} };
