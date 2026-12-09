@@ -126,10 +126,10 @@ function sublevelProxyFetch(kind, workerBase, value, token, engine, searchType) 
       '&token=' + encodeURIComponent(session);
   } else if (kind === 'browse') {
     var destination = String(value || '').trim();
-    if (!/^https?:\\/\\/[^\\s]+$/i.test(destination) || /[\\r\\n]/.test(destination)) {
+    if (!/^https?:\/\/[^\s]+$/i.test(destination) || /[\r\n]/.test(destination)) {
       throw new Error('Enter a complete website address.');
     }
-    var authority = destination.match(/^https?:\\/\\/([^/?#]+)/i);
+    var authority = destination.match(/^https?:\/\/([^/?#]+)/i);
     if (!authority || authority[1].indexOf('@') !== -1) {
       throw new Error('Website addresses containing usernames or passwords are not supported.');
     }
@@ -187,9 +187,9 @@ function sublevelProxyFetch(kind, workerBase, value, token, engine, searchType) 
 }
 
 function sublevelProxyValidateWorker_(value) {
-  var raw = String(value || PROXY_TEST_DEFAULT_WORKER).trim().replace(/\\/+$/, '');
-  var match = raw.match(/^https:\\/\\/([a-z0-9.-]+)$/i);
-  if (!match || !/\\.workers\\.dev$/i.test(match[1])) {
+  var raw = String(value || PROXY_TEST_DEFAULT_WORKER).trim().replace(/\/+$/, '');
+  var match = raw.match(/^https:\/\/([a-z0-9.-]+)$/i);
+  if (!match || !/\.workers\.dev$/i.test(match[1])) {
     throw new Error('Enter the HTTPS Cloudflare Worker URL ending in .workers.dev.');
   }
   return 'https://' + match[1].toLowerCase();
