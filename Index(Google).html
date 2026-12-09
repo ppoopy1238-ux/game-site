@@ -1381,6 +1381,28 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
 
     gameFetchController = new AbortController();
     try {
+      // BTD6 is launched from its real Unity page, not from the tiny local
+      // GitHub Pages bootstrap that registers a service worker. That worker
+      // cannot be registered from the Google Apps Script tab's origin.
+      const isBtd6 = String(game.slug || "").toLowerCase() === "ports/btd6/index.html";
+      if (isBtd6) {
+        if (!directWindow || directWindow.closed) throw new Error("The BTD6 game tab was blocked. Allow pop-ups and select BTD6 again.");
+        message.textContent = "Loading the original BTD6 Unity page through Google Apps Script…";
+        const sourceUrl = "https://raw.githubusercontent.com/SomeRandomFella/portsandrips/9546494b3052e8e078fb28df7430ac35f42a8787/btd6/index.html";
+        const response = await sublevelGasResponse(sourceUrl, { method: "GET" });
+        if (!response.ok) throw new Error("Google Apps Script could not retrieve the BTD6 game page (HTTP " + response.status + ").");
+        const gameHtml = await response.text();
+        if (!/createUnityInstance|unity-canvas/i.test(gameHtml)) throw new Error("The retrieved BTD6 page did not contain the Unity game.");
+        if (!isCurrentLoad(generation)) return;
+        directWindow.document.open();
+        directWindow.document.write(gameHtml);
+        directWindow.document.close();
+        try { directWindow.opener = null; } catch (e) {}
+        message.textContent = "";
+        setCount("Bloons TD 6 opened from its original Unity page in a separate tab.");
+        document.title = game.name + " · Sublevel";
+        return;
+      }
       if (needsServiceWorkerTab) {
         message.textContent = "Preparing " + game.name + " through the Google Apps Script compatibility loader…";
       }
