@@ -1146,11 +1146,17 @@ async function ensureBootstrapAdmin(env) {
 
 async function currentUser(request, url, env) {
 
+  const cookieToken = (request.headers.get('Cookie') || '')
+    .split(';')
+    .map(part => part.trim())
+    .find(part => part.startsWith('sublevel_game_session='));
   const token =
 
     url.searchParams.get('token') ||
 
     request.headers.get('Authorization')?.replace(/^Bearer\s+/i, '') ||
+
+    (cookieToken ? decodeURIComponent(cookieToken.slice('sublevel_game_session='.length)) : '') ||
 
     '';
 
@@ -2250,7 +2256,79 @@ export default {
 
 
     try {
-// SEARCH ROUTE
+      // GAME HOST: serve only this repository's ports from the Sublevel Worker origin.
+      // This gives each game's service worker a same-origin page/script scope; no GitHub iframe is used.
+      if (url.pathname.startsWith('/games/')) {
+        const gamePathRaw = url.pathname.slice('/games/'.length);
+        let gamePath;
+        try {
+          gamePath = decodeURIComponent(gamePathRaw);
+        } catch (_) {
+          return new Response('Invalid game path.', { status: 400, headers: cors });
+        }
+        const segments = gamePath.split('/');
+        if (!gamePath.startsWith('ports/') ||
+            segments.some(part => !part || part === '.' || part === '..' || part.includes('\\') || part.includes('\0')) ||
+            gamePath.length > 500) {
+          return new Response('Game path is not allowed.', { status: 400, headers: cors });
+        }
+        const user = await currentUser(request, url, env);
+        if (!user) return json({ error: 'Please sign in to Sublevel before launching games.' }, 401, cors);
+
+        // Exchange the one-time URL token for a scoped, HttpOnly cookie, then remove it from the address bar.
+        const suppliedToken = url.searchParams.get('token') || '';
+        if (suppliedToken) {
+          const cleanUrl = new URL(request.url);
+          cleanUrl.searchParams.delete('token');
+          const headers = new Headers(cors);
+          headers.set('Location', cleanUrl.pathname + cleanUrl.search);
+          headers.append('Set-Cookie', 'sublevel_game_session=' + encodeURIComponent(suppliedToken) + '; Path=/games/; Secure; HttpOnly; SameSite=Lax; Max-Age=604800');
+          return new Response(null, { status: 302, headers });
+        }
+
+        const normalizedPath = gamePath.endsWith('/') ? gamePath + 'index.html' : gamePath;
+        const gameFolder = normalizedPath.slice(0, normalizedPath.lastIndexOf('/'));
+        const swUrl = 'https://raw.githubusercontent.com/ppoopy1238-ux/slyr-games/main/' + gameFolder + '/sw.js';
+        const swResponse = await fetch(swUrl, { cf: { cacheTtl: 300, cacheEverything: true } });
+        if (!swResponse.ok) {
+          return new Response('This game does not have a compatible service-worker configuration.', { status: 404, headers: cors });
+        }
+        const swText = await swResponse.clone().text();
+        const cfgMatch = swText.match(/const\\s+CFG\\s*=\\s*(\\{[\\s\\S]*?\\});/);
+        if (!cfgMatch) return new Response('The game service-worker configuration could not be read.', { status: 502, headers: cors });
+        let gameConfig;
+        try { gameConfig = JSON.parse(cfgMatch[1]); }
+        catch (_) { return new Response('The game service-worker configuration is invalid.', { status: 502, headers: cors }); }
+        if (!gameConfig || typeof gameConfig.base !== 'string' || !/^https:\\/\\//i.test(gameConfig.base)) {
+          return new Response('The game source configuration is invalid.', { status: 502, headers: cors });
+        }
+
+        const upstreamPath = normalizedPath.split('/').map(encodeURIComponent).join('/');
+        const upstreamUrl = 'https://raw.githubusercontent.com/ppoopy1238-ux/slyr-games/main/' + upstreamPath + url.search;
+        const upstreamHeaders = new Headers();
+        const range = request.headers.get('Range');
+        if (range) upstreamHeaders.set('Range', range);
+        const upstream = await fetch(upstreamUrl, { method: request.method, headers: upstreamHeaders, redirect: 'follow' });
+        const headers = new Headers();
+        for (const name of ['content-type','content-length','content-range','accept-ranges','etag','last-modified','cache-control']) {
+          const value = upstream.headers.get(name);
+          if (value) headers.set(name, value);
+        }
+        if (!headers.has('Content-Type')) headers.set('Content-Type', 'application/octet-stream');
+        headers.set('X-Content-Type-Options', 'nosniff');
+        headers.set('Cross-Origin-Resource-Policy', 'same-origin');
+        if (gameConfig.isolate) {
+          headers.set('Cross-Origin-Opener-Policy', 'same-origin');
+          headers.set('Cross-Origin-Embedder-Policy', gameConfig.isolate === 'credentialless' ? 'credentialless' : 'require-corp');
+        }
+        return new Response(request.method === 'HEAD' ? null : upstream.body, {
+          status: upstream.status,
+          statusText: upstream.statusText,
+          headers
+        });
+      }
+
+      // SEARCH ROUTE
       if (url.pathname === '/search') {
 
         const token = url.searchParams.get('token') || '';
