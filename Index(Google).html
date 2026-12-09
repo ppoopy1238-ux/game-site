@@ -1705,8 +1705,9 @@ function navigateWeb(value){
   if(base){
     const kind=address?"browse":"search";
     const destination=address?normalizeWebAddress(text):text;
-    // Keep the real Worker URL for tab state and as a fallback for non-HTML files.
-    wurl=address?workerRoute("browse",destination):workerRoute("search",text,searchType);
+    // The Worker URL is used only by the Apps Script server bridge.
+    // Never store it as the iframe URL or in browser-tab state.
+    wurl="";
     $("#wq").value=text;setTabTitle(text);
     $("#web").classList.add("on");
     const frame=wtabs[wcur].f;
@@ -1734,18 +1735,17 @@ function navigateWeb(value){
           const type=String(result.contentType||"").toLowerCase();
           if(type.includes("text/html")||type.includes("application/xhtml+xml")){
             frame.removeAttribute("src");
-            // srcdoc inherits the parent origin unless sandboxed to an opaque origin.
-            // Do not grant allow-same-origin to untrusted website HTML.
+            // Keep untrusted website content in an opaque-origin srcdoc iframe.
             frame.setAttribute("sandbox","allow-scripts allow-forms allow-popups");
             frame.srcdoc=result.body||"";
-            $("#wnote").textContent="Loaded through Sublevel's Cloudflare proxy bridge. The isolated iframe protects Sublevel's session; some complex websites may still have compatibility limits.";
+            $("#wnote").textContent="Loaded through the Apps Script bridge. Some complex websites may still have compatibility limits.";
           }else{
-            // Keep binary/media responses on the Worker URL; Apps Script is
-            // intentionally used for HTML, not to buffer binary downloads.
-            frame.removeAttribute("srcdoc");
-            frame.setAttribute("sandbox",WFRAME_ATTRS.sandbox);
-            frame.src=wurl;
-            $("#wnote").textContent="This file type is being opened directly through the authenticated Cloudflare proxy.";
+            // Do not expose the Cloudflare Worker URL as the iframe source.
+            // Non-HTML responses are not currently relayed as binary by Apps Script.
+            frame.removeAttribute("src");
+            frame.setAttribute("sandbox","allow-scripts");
+            frame.srcdoc="<main style='font:16px system-ui;padding:24px;color:#dbe7f5;background:#101827;min-height:100vh'><h2>Unsupported response type</h2><p>Sublevel's Apps Script bridge currently displays HTML pages only. This destination returned: "+String(type||"an unknown content type").replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})+".</p><p>To keep the Cloudflare Worker address out of the iframe source, this file was not opened directly.</p></main>";
+            $("#wnote").textContent="This response is not HTML, so it cannot be displayed through the current Apps Script bridge.";
           }
         })
         .withFailureHandler(function(error){
@@ -1755,10 +1755,11 @@ function navigateWeb(value){
         .sublevelProxyFetch(kind,base,destination,window.sublevelToken||"",
           store.get("eng","ddg"),searchType);
     }else{
-      // Direct Worker fallback for non-Apps-Script previews.
-      frame.setAttribute("sandbox",WFRAME_ATTRS.sandbox);
-      frame.src=wurl;
-      $("#wnote").textContent="Opening directly through the Cloudflare Worker. The Apps Script bridge is available in the deployed Google version.";
+      // Require the deployed Apps Script bridge; never put the Worker URL in the iframe.
+      frame.removeAttribute("src");
+      frame.setAttribute("sandbox","allow-scripts");
+      frame.srcdoc="<main style='font:16px system-ui;padding:24px;color:#dbe7f5;background:#101827;min-height:100vh'><h2>Apps Script bridge required</h2><p>Use the deployed Google Apps Script version of Sublevel to browse through the server-side proxy bridge. The Cloudflare Worker URL will not be assigned to this iframe.</p></main>";
+      $("#wnote").textContent="The proxy bridge is available only in the deployed Google Apps Script version.";
     }
     return;
   }
