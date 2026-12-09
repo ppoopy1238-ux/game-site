@@ -2310,7 +2310,7 @@ export default {
         if (range) upstreamHeaders.set('Range', range);
         const upstream = await fetch(upstreamUrl, { method: request.method, headers: upstreamHeaders, redirect: 'follow' });
         const headers = new Headers();
-        for (const name of ['content-type','content-length','content-range','accept-ranges','etag','last-modified','cache-control']) {
+        for (const name of ['content-type','content-range','accept-ranges','etag','last-modified','cache-control']) {
           const value = upstream.headers.get(name);
           if (value) headers.set(name, value);
         }
