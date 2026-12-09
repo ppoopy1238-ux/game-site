@@ -1180,8 +1180,12 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
       const remoteResponse = await sublevelGasResponse(target, { method: "GET" });
       if (!remoteResponse.ok) throw new Error("Google Apps Script could not load the game source (HTTP " + remoteResponse.status + ").");
       const remoteType = remoteResponse.headers.get("content-type") || "";
-      if (remoteType && remoteType.indexOf("text/html") === -1) throw new Error("The game's source URL did not return an HTML start page.");
+      // raw.githubusercontent.com may label HTML files as text/plain; verify the
+      // returned document itself instead of rejecting it based on that header.
       html = await remoteResponse.text();
+      if (!/<!doctype\s+html|<html[\s>]/i.test(html)) {
+        throw new Error("Google Apps Script received a file that does not look like a game HTML page (" + remoteType + ").");
+      }
       (workerConfig.patches || []).forEach(patch => {
         // Preserve upstream absolute <base href> values. Without the service worker,
         // the game must fetch its assets directly from the configured GitHub source.
