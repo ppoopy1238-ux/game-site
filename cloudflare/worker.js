@@ -2446,7 +2446,36 @@ export default {
         });
 
       }
-// BROWSE ROUTE
+// PUBLIC TEST ROUTE: intentionally restricted to example.com so the
+      // standalone bridge can be tested without exposing the authenticated
+      // general-purpose browsing proxy.
+      if (url.pathname === '/test-browse') {
+        const target = url.searchParams.get('url') || '';
+        let parsed;
+        try {
+          parsed = new URL(target);
+        } catch (e) {
+          return json({ error: 'Enter a valid website URL.' }, 400, cors);
+        }
+        if (parsed.protocol !== 'https:' ||
+            !['example.com', 'www.example.com'].includes(parsed.hostname.toLowerCase()) ||
+            parsed.username || parsed.password) {
+          return json({
+            error: 'Anonymous test mode is limited to https://example.com. Sign in to use the normal /browse route for other sites.'
+          }, 403, cors);
+        }
+        const { response } = await fetchPublic(parsed.href, env);
+        const testHeaders = new Headers(cors);
+        testHeaders.set('Cache-Control', 'no-store');
+        testHeaders.set('X-Content-Type-Options', 'nosniff');
+        testHeaders.set('Content-Type', response.headers.get('content-type') || 'text/html; charset=utf-8');
+        return new Response(await response.text(), {
+          status: response.status,
+          headers: testHeaders
+        });
+      }
+
+      // BROWSE ROUTE
       if (url.pathname === '/browse') {
 
         const token = url.searchParams.get('token') || '';
