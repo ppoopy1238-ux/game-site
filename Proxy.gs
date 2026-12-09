@@ -8,6 +8,14 @@
  * returned HTML (srcdoc), not a Cloudflare URL.
  */
 
+// Fallback icon helper for launcher Code.gs files that call withIcon_().
+function withIcon_(output) {
+  try {
+    output.setFaviconUrl('https://ssl.gstatic.com/docs/doclist/images/drive_2022q3_32dp.png');
+  } catch (e) {}
+  return output;
+}
+
 /**
  * Web-app entry point for the standalone proxy test.
  * In the Apps Script project, add the repository's proxy.html as an HTML
