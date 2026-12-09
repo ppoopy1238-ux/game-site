@@ -1009,6 +1009,88 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
       return blobUrl ? "url('" + blobUrl + "')" : all;
     });
   }
+  // Google Apps Script-backed game asset proxy. The launcher tab supplies the
+  // google.script.run bridge; the game itself still opens as a top-level tab.
+  function sublevelGasCall(url, range, method) {
+    return new Promise((resolve, reject) => {
+      const runner = window.google && window.google.script && window.google.script.run;
+      if (!runner || typeof runner.withSuccessHandler !== "function") {
+        reject(new Error("The Google Apps Script game bridge is unavailable. Open Sublevel from its normal Apps Script launcher."));
+        return;
+      }
+      runner.withSuccessHandler(resolve)
+        .withFailureHandler(error => reject(new Error(String(error && error.message || error || "Apps Script game request failed."))))
+        .sublevelProxyFetch(url, range || "", method || "GET");
+    });
+  }
+
+  function gasBytes(base64) {
+    const binary = atob(base64 || "");
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+  }
+
+  function gasHeaders(data) {
+    const headers = new Headers();
+    headers.set("Content-Type", data.contentType || "application/octet-stream");
+    const source = data.headers || {};
+    ["content-length", "content-range", "accept-ranges", "etag"].forEach(key => {
+      if (source[key]) headers.set(key, String(source[key]));
+    });
+    return headers;
+  }
+
+  async function sublevelGasResponse(url, options) {
+    options = options || {};
+    const method = String(options.method || "GET").toUpperCase();
+    let range = "";
+    try {
+      const h = options.headers;
+      range = h && typeof h.get === "function" ? (h.get("Range") || "") :
+        (h && (h.Range || h.range)) || "";
+    } catch (_) {}
+    let data = await sublevelGasCall(url, range, method);
+
+    if (data && data.tooLarge && method === "GET" && !range && data.rangeSupported && data.totalBytes) {
+      const total = Number(data.totalBytes);
+      if (!Number.isFinite(total) || total <= 0 || total > 512 * 1024 * 1024) {
+        throw new Error("This game asset is too large for the Google Apps Script compatibility loader.");
+      }
+      const chunkSize = 8 * 1024 * 1024;
+      const chunks = [];
+      let received = 0;
+      while (received < total) {
+        const end = Math.min(total - 1, received + chunkSize - 1);
+        const part = await sublevelGasCall(url, "bytes=" + received + "-" + end, "GET");
+        if (!part || part.status !== 206) {
+          throw new Error("Google Apps Script could not retrieve a required game-file range.");
+        }
+        const bytes = gasBytes(part.bodyBase64);
+        if (!bytes.length) throw new Error("A game-file range was empty.");
+        chunks.push(bytes);
+        received += bytes.length;
+      }
+      const joined = new Uint8Array(received);
+      let offset = 0;
+      chunks.forEach(chunk => { joined.set(chunk, offset); offset += chunk.length; });
+      const headers = gasHeaders(data);
+      headers.set("Content-Length", String(joined.length));
+      return new Response(joined, { status: 200, headers });
+    }
+
+    const bytes = gasBytes(data && data.bodyBase64);
+    const body = method === "HEAD" || [204, 205, 304].includes(Number(data.status)) ? null : bytes;
+    return new Response(body, {
+      status: Number(data.status) || 502,
+      headers: gasHeaders(data || {})
+    });
+  }
+
+  window.__sublevelGasProxyFetch = function(url, range, method) {
+    return sublevelGasResponse(url, { method: method || "GET", headers: range ? { Range: range } : {} });
+  };
+
   async function packageAndRun(game, generation, directWindow) {
     const JSZip = await loadZipLibrary();
     if (!isCurrentLoad(generation)) return;
@@ -1098,17 +1180,17 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
       const token = window.sublevelToken || sessionStorage.getItem("sublevel.auth") || "";
       if (!proxy || !token) throw new Error("Sign in and configure the Sublevel Cloudflare Worker to run this service-worker game.");
       const target = new URL(workerConfig.start || "index.html", workerConfig.base).href;
-      const browseUrl = proxy + "/browse?url=" + encodeURIComponent(target) + "&token=" + encodeURIComponent(token);
-      message.textContent = "Preparing the service-worker compatibility layer…";
-      const remoteResponse = await fetch(browseUrl, { credentials: "omit", signal: gameFetchController.signal });
-      if (!remoteResponse.ok) throw new Error("The Cloudflare game proxy could not load the game source (HTTP " + remoteResponse.status + ").");
+      message.textContent = "Loading the game source through Google Apps Script…";
+      const remoteResponse = await sublevelGasResponse(target, { method: "GET" });
+      if (!remoteResponse.ok) throw new Error("Google Apps Script could not load the game source (HTTP " + remoteResponse.status + ").");
       const remoteType = remoteResponse.headers.get("content-type") || "";
       if (remoteType && remoteType.indexOf("text/html") === -1) throw new Error("The game's source URL did not return an HTML start page.");
       html = await remoteResponse.text();
+      (workerConfig.patches || []).forEach(patch => {
+        if (patch && patch.file === "index.html" && patch.find) html = html.split(patch.find).join(patch.replace || "");
+      });
       serviceWorkerCompat = {
         base: new URL(".", target).href,
-        worker: proxy.replace(/\/$/, ""),
-        token: token,
         id: workerConfig.id || game.name
       };
     }
@@ -1126,41 +1208,115 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
     if (serviceWorkerCompat) {
       const compatScript = parsed.createElement("script");
       compatScript.textContent = `(function(){
-        var BASE=${JSON.stringify(serviceWorkerCompat.base)}, WORKER=${JSON.stringify(serviceWorkerCompat.worker)}, TOKEN=${JSON.stringify(serviceWorkerCompat.token)}, ID=${JSON.stringify(serviceWorkerCompat.id)};
-        var WORKER_ORIGIN; try { WORKER_ORIGIN = new URL(WORKER).origin; } catch (_) { WORKER_ORIGIN = ""; }
-        function proxyUrl(value) {
-          var raw = value && typeof value === "object" && value.url ? value.url : String(value || "");
-          if (/^(data:|blob:|javascript:|mailto:|tel:|about:|#)/i.test(raw)) return raw;
-          var target; try { target = new URL(raw, BASE); } catch (_) { return raw; }
-          if (target.protocol !== "http:" && target.protocol !== "https:") return raw;
-          if (WORKER_ORIGIN && target.origin === WORKER_ORIGIN) return target.href;
-          return WORKER + "/browse?url=" + encodeURIComponent(target.href) + "&token=" + encodeURIComponent(TOKEN);
+        var BASE=${JSON.stringify(serviceWorkerCompat.base)}, ID=${JSON.stringify(serviceWorkerCompat.id)};
+        var ALLOWED=["raw.githubusercontent.com","cdn.jsdelivr.net","fastly.jsdelivr.net","gcore.jsdelivr.net"];
+        function targetFor(value){
+          var raw=value&&typeof value==="object"&&value.url?value.url:String(value||"");
+          if(/^(data:|blob:|javascript:|mailto:|tel:|about:|#)/i.test(raw))return null;
+          try{
+            var u=new URL(raw,BASE);
+            return u.protocol==="https:"&&ALLOWED.indexOf(u.hostname.toLowerCase())!==-1?u:null;
+          }catch(e){return null;}
         }
-        if (window.fetch) {
-          var originalFetch = window.fetch.bind(window);
-          window.fetch = function(input, init) {
-            var next = proxyUrl(input);
-            if (input instanceof Request) return originalFetch(new Request(next, input), init);
-            return originalFetch(next, init);
-          };
-        }
-        if (window.XMLHttpRequest) {
-          var originalOpen = XMLHttpRequest.prototype.open;
-          XMLHttpRequest.prototype.open = function(method, url) {
-            var args = Array.prototype.slice.call(arguments);
-            args[1] = proxyUrl(url);
-            return originalOpen.apply(this, args);
-          };
-        }
-        try {
-          if (window.IDBFactory && IDBFactory.prototype) {
-            var prefix = ID + ":", factory = IDBFactory.prototype;
-            var oldOpen = factory.open, oldDelete = factory.deleteDatabase, oldDatabases = factory.databases;
-            factory.open = function(name) { var args = Array.prototype.slice.call(arguments); args[0] = prefix + name; return oldOpen.apply(this, args); };
-            factory.deleteDatabase = function(name) { var args = Array.prototype.slice.call(arguments); args[0] = prefix + name; return oldDelete.apply(this, args); };
-            if (oldDatabases) factory.databases = function() { return oldDatabases.call(this).then(function(list) { return list.filter(function(db) { return db.name.indexOf(prefix) === 0; }).map(function(db) { return { name: db.name.slice(prefix.length), version: db.version }; }); }); };
+        function gas(url,range,method){
+          if(!window.opener||typeof window.opener.__sublevelGasProxyFetch!=="function"){
+            return Promise.reject(new Error("The Google Apps Script asset bridge is not connected. Keep the Sublevel launcher tab open."));
           }
-        } catch (_) {}
+          return window.opener.__sublevelGasProxyFetch(url,range||"",method||"GET");
+        }
+        if(window.fetch){
+          var nativeFetch=window.fetch.bind(window);
+          window.fetch=function(input,init){
+            var u=targetFor(input);
+            if(!u)return nativeFetch(input,init);
+            var method=String((init&&init.method)||(input instanceof Request?input.method:"GET")).toUpperCase();
+            if(method!=="GET"&&method!=="HEAD")return nativeFetch(input,init);
+            var headers=(init&&init.headers)||(input instanceof Request?input.headers:null);
+            var range="";
+            try{range=headers&&headers.get?headers.get("Range"):(headers&&(headers.Range||headers.range))||"";}catch(e){}
+            return gas(u.href,range,method);
+          };
+        }
+        if(window.XMLHttpRequest){
+          var proto=XMLHttpRequest.prototype, nativeOpen=proto.open, nativeSend=proto.send, nativeSet=proto.setRequestHeader;
+          proto.open=function(method,url,async){
+            var u=targetFor(url);
+            if(!u){this.__sublevelGas=null;return nativeOpen.apply(this,arguments);}
+            var verb=String(method||"GET").toUpperCase();
+            if(verb!=="GET"&&verb!=="HEAD"){this.__sublevelGas=null;return nativeOpen.apply(this,arguments);}
+            var state={url:u.href,method:verb,headers:{},readyState:1,status:0,statusText:"",response:null,text:"",headersOut:null,aborted:false};
+            this.__sublevelGas=state;
+            var self=this;
+            function prop(name,getter){try{Object.defineProperty(self,name,{configurable:true,get:getter});}catch(e){}}
+            prop("readyState",function(){return state.readyState;});
+            prop("status",function(){return state.status;});
+            prop("statusText",function(){return state.statusText;});
+            prop("responseURL",function(){return state.url;});
+            prop("response",function(){return state.response;});
+            prop("responseText",function(){return state.text;});
+            try{this.dispatchEvent(new Event("readystatechange"));}catch(e){}
+          };
+          proto.setRequestHeader=function(name,value){
+            if(this.__sublevelGas){this.__sublevelGas.headers[name]=value;return;}
+            return nativeSet.apply(this,arguments);
+          };
+          proto.send=function(){
+            var state=this.__sublevelGas;
+            if(!state)return nativeSend.apply(this,arguments);
+            var self=this;
+            var range=state.headers.Range||state.headers.range||"";
+            gas(state.url,range,state.method).then(function(response){
+              return response.arrayBuffer().then(function(buffer){
+                if(state.aborted)return;
+                state.status=response.status;state.statusText=response.statusText||"";
+                state.headersOut=response.headers;state.readyState=2;
+                self.dispatchEvent(new Event("readystatechange"));
+                var bytes=new Uint8Array(buffer), text="";
+                for(var i=0;i<bytes.length;i+=8192)text+=String.fromCharCode.apply(null,bytes.subarray(i,Math.min(i+8192,bytes.length)));
+                try{text=decodeURIComponent(escape(text));}catch(e){}
+                state.text=text;
+                var type=self.responseType||"";
+                if(type==="arraybuffer")state.response=buffer;
+                else if(type==="blob")state.response=new Blob([buffer],{type:response.headers.get("content-type")||""});
+                else if(type==="json"){try{state.response=JSON.parse(text);}catch(e){state.response=null;}}
+                else if(type==="document"){try{state.response=new DOMParser().parseFromString(text,"text/html");}catch(e){state.response=null;}}
+                else state.response=text;
+                state.readyState=3;self.dispatchEvent(new Event("readystatechange"));
+                try{self.dispatchEvent(new ProgressEvent("progress",{lengthComputable:true,loaded:bytes.length,total:bytes.length}));}catch(e){}
+                state.readyState=4;self.dispatchEvent(new Event("readystatechange"));
+                self.dispatchEvent(new Event("load"));self.dispatchEvent(new Event("loadend"));
+              });
+            }).catch(function(){
+              if(state.aborted)return;
+              state.status=0;state.statusText="";state.readyState=4;
+              self.dispatchEvent(new Event("readystatechange"));self.dispatchEvent(new Event("error"));self.dispatchEvent(new Event("loadend"));
+            });
+          };
+          var nativeAbort=proto.abort;
+          proto.abort=function(){
+            var state=this.__sublevelGas;
+            if(!state)return nativeAbort.apply(this,arguments);
+            state.aborted=true;state.readyState=0;
+            try{this.dispatchEvent(new Event("abort"));this.dispatchEvent(new Event("loadend"));}catch(e){}
+          };
+          proto.getResponseHeader=function(name){
+            var state=this.__sublevelGas;
+            return state&&state.headersOut?state.headersOut.get(name):null;
+          };
+          proto.getAllResponseHeaders=function(){
+            var state=this.__sublevelGas,result="";
+            if(state&&state.headersOut)state.headersOut.forEach(function(value,key){result+=key+": "+value+"\\r\\n";});
+            return result;
+          };
+        }
+        try{
+          if(window.IDBFactory&&IDBFactory.prototype){
+            var prefix=ID+":",factory=IDBFactory.prototype,oldOpen=factory.open,oldDelete=factory.deleteDatabase,oldDatabases=factory.databases;
+            factory.open=function(name){var args=[].slice.call(arguments);args[0]=prefix+name;return oldOpen.apply(this,args);};
+            factory.deleteDatabase=function(name){var args=[].slice.call(arguments);args[0]=prefix+name;return oldDelete.apply(this,args);};
+            if(oldDatabases)factory.databases=function(){return oldDatabases.call(this).then(function(list){return list.filter(function(db){return db.name.indexOf(prefix)===0;}).map(function(db){return{name:db.name.slice(prefix.length),version:db.version};});});};
+          }
+        }catch(e){}
       })();`;
       head.insertBefore(compatScript, baseTag.nextSibling);
     }
@@ -1249,7 +1405,11 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
       directWindow.document.open();
       directWindow.document.write(preparedHtml);
       directWindow.document.close();
-      try { directWindow.opener = null; } catch (e) {}
+      // Keep the opener only for service-worker games: their compatibility shim
+      // calls back to Google Apps Script to retrieve remote assets. KSP needs no bridge.
+      if (!serviceWorkerCompat) {
+        try { directWindow.opener = null; } catch (e) {}
+      }
       directWindow.addEventListener("beforeunload", () => {
         urlsForGame.forEach(url => URL.revokeObjectURL(url));
       }, { once: true });
@@ -1275,7 +1435,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
 
   async function launch(game) {
     // Open top-level tabs synchronously so pop-up blockers allow them.
-    // Service-worker games must run on the Cloudflare Worker origin, never in a GitHub iframe or Blob document.
+    // Service-worker games use the Google Apps Script compatibility bridge in a separate top-level tab.
     const isKsp = String(game.slug || "").toLowerCase().endsWith("/kerbal.html") || String(game.slug || "").toLowerCase() === "kerbal.html";
     const serviceWorkerPath = game.folder ? (game.folder + "/sw.js").toLowerCase() : "";
     const needsServiceWorkerTab = !!serviceWorkerPath && allFiles.some(file => file.path.toLowerCase() === serviceWorkerPath);
@@ -1304,13 +1464,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
     gameFetchController = new AbortController();
     try {
       if (needsServiceWorkerTab) {
-        const proxy = typeof window.workerBase === "function" ? window.workerBase() : "";
-        const token = window.sublevelToken || sessionStorage.getItem("sublevel.auth") || "";
-        if (!proxy || !token) throw new Error("Sign in and configure the Sublevel Cloudflare Worker before launching this game.");
-        const gameUrl = (proxy.endsWith("/") ? proxy.slice(0, -1) : proxy) + "/games/" + game.slug.split("/").map(encodeURIComponent).join("/") + "?token=" + encodeURIComponent(token);
-        directWindow.location.replace(gameUrl);
-        message.textContent = game.name + " opened in a separate tab using the Sublevel game host.";
-        return;
+        message.textContent = "Preparing " + game.name + " through the Google Apps Script compatibility loader…";
       }
       await packageAndRun(game, generation, directWindow);
     } catch (error) {
