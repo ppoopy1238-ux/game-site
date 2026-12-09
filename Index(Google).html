@@ -821,7 +821,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
       try { saved = JSON.parse(localStorage.getItem("sublevel.src") || "{}"); } catch (_) {}
       const owner = saved.owner || "ppoopy1238-ux";
       const repository = saved.repo || "game-site";
-      const folder = String(saved.folder === undefined ? "games" : (saved.folder || "")).replace(/^\\/+|\\/+$/g, "");
+      const folder = String(saved.folder === undefined ? "games" : (saved.folder || "")).replace(/^\/+|\/+$/g, "");
       const branch = saved.branch || "main";
       const url = "https://api.github.com/repos/" + encodeURIComponent(owner) + "/" + encodeURIComponent(repository) + "/git/trees/" + encodeURIComponent(branch) + "?recursive=1";
       const response = await fetch(url, { headers: { "Accept": "application/vnd.github+json" }, cache: "no-store" });
@@ -1083,9 +1083,9 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
     let html = await htmlFile.async("text");
     let serviceWorkerCompat = null;
     const serviceWorkerEntry = game.folder ? extracted.file(game.folder + "/sw.js") : null;
-    if (serviceWorkerEntry && /navigator\\s*\\.\\s*serviceWorker\\s*\\.\\s*register/i.test(html)) {
+    if (serviceWorkerEntry && /navigator\s*\.\s*serviceWorker\s*\.\s*register/i.test(html)) {
       const workerSource = await serviceWorkerEntry.async("text");
-      const configMatch = workerSource.match(/const\\s+CFG\\s*=\\s*(\\{[\\s\\S]*?\\});/);
+      const configMatch = workerSource.match(/const\s+CFG\s*=\s*(\{[\s\S]*?\});/);
       if (!configMatch) throw new Error("This game uses a service worker, but its proxy configuration could not be read.");
       let workerConfig;
       try { workerConfig = JSON.parse(configMatch[1]); }
@@ -1107,7 +1107,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
       html = await remoteResponse.text();
       serviceWorkerCompat = {
         base: new URL(".", target).href,
-        worker: proxy.replace(/\\/$/, ""),
+        worker: proxy.replace(/\/$/, ""),
         token: token,
         id: workerConfig.id || game.name
       };
