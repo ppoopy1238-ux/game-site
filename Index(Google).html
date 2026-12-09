@@ -1652,6 +1652,13 @@ async function fetchGame(g){
   if(!r.ok)throw new Error("HTTP "+r.status);
   return r.text();
 }
+function withSublevelFps(html){
+  if(typeof html!=="string"||/id=["']sublevel-fps-badge["']/.test(html))return html;
+  const script="<script>(function(){if(window.__sublevelFpsMonitor)return;window.__sublevelFpsMonitor=true;var badge=document.createElement('div');badge.id='sublevel-fps-badge';badge.style.cssText='position:fixed;top:10px;right:10px;z-index:2147483647;padding:7px 10px;border:1px solid rgba(255,255,255,.24);border-radius:8px;background:rgba(8,12,20,.82);color:#fff;font:600 12px/1.2 system-ui,sans-serif;box-shadow:0 2px 12px rgba(0,0,0,.28);cursor:pointer;user-select:none';var frames=0,last=performance.now(),fps='--',expanded=true;badge.textContent='FPS: --';badge.title='Click to minimize or restore FPS';badge.onclick=function(){expanded=!expanded;badge.textContent=expanded?'FPS: '+fps:'FPS'};(document.body||document.documentElement).appendChild(badge);function tick(now){frames++;var elapsed=now-last;if(elapsed>=500){fps=Math.round(frames*1000/elapsed);if(expanded)badge.textContent='FPS: '+fps;frames=0;last=now}requestAnimationFrame(tick)}requestAnimationFrame(tick)})();<\\/script>";
+  if(/<\\/body>/i.test(html))return html.replace(/<\\/body>/i,script+"</body>");
+  if(/<\\/html>/i.test(html))return html.replace(/<\\/html>/i,script+"</html>");
+  return html+script;
+}
 async function play(g){
   current=g;html="";
   $("#ptitle").textContent=g.name;
@@ -1662,7 +1669,7 @@ async function play(g){
   store.set("recent",rec);renderRecent();
   try{
     html=await fetchGame(g);
-    frame.srcdoc=html;
+    frame.srcdoc=withSublevelFps(html);
     $("#pmsg").style.display="none";
     $("#pdownload").disabled=false;
   }catch(e){
@@ -2597,7 +2604,7 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
   html=html.replace(/\b(src|href|poster)\s*=\s*(['"])(?!https?:|\/\/|data:|#|javascript:)(.*?)\2/gi,(all,a,q,ref)=>{const f=resolveFile(ref,main.path),d=f&&assets.get(norm(f.path).toLowerCase());return d?a+"="+q+d+q:all});
   if(!/<!doctype/i.test(html))html="<!doctype html>\n"+html;return {html,title:basename(main.path)};
  }
- $("compilerRun").addEventListener("click",async()=>{try{status("Preparing project…");const result=await build();runHtml=result.html;$("compilerRunTitle").textContent=result.title;$("compilerFrame").srcdoc=runHtml;$("compilerRunner").classList.add("on");document.body.style.overflow="hidden";status("Project is running in the full-screen player.")}catch(e){status("Could not run project: "+(e.message||e))}});
+ $("compilerRun").addEventListener("click",async()=>{try{status("Preparing project…");const result=await build();runHtml=withSublevelFps(result.html);$("compilerRunTitle").textContent=result.title;$("compilerFrame").srcdoc=runHtml;$("compilerRunner").classList.add("on");document.body.style.overflow="hidden";status("Project is running in the full-screen player.")}catch(e){status("Could not run project: "+(e.message||e))}});
  $("compilerClose").addEventListener("click",()=>{$("compilerRunner").classList.remove("on");$("compilerFrame").srcdoc="";document.body.style.overflow=""});
  $("compilerFullscreen").addEventListener("click",()=>{const f=$("compilerFrame");if(f.requestFullscreen)f.requestFullscreen();else $("compilerRunner").requestFullscreen?.()});
  $("compilerOpenTab").addEventListener("click",()=>{if(!runHtml)return;const w=window.open("about:blank","_blank");if(w){w.document.open();w.document.write(runHtml);w.document.close()}});
