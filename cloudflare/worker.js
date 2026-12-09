@@ -2310,11 +2310,45 @@ export default {
         if (range) upstreamHeaders.set('Range', range);
         const upstream = await fetch(upstreamUrl, { method: request.method, headers: upstreamHeaders, redirect: 'follow' });
         const headers = new Headers();
-        for (const name of ['content-type','content-range','accept-ranges','etag','last-modified','cache-control']) {
+        for (const name of ['content-range','accept-ranges','etag','last-modified','cache-control']) {
           const value = upstream.headers.get(name);
           if (value) headers.set(name, value);
         }
-        if (!headers.has('Content-Type')) headers.set('Content-Type', 'application/octet-stream');
+
+        // raw.githubusercontent.com can label source files as text/plain.
+        // Set the real MIME type so HTML is rendered and sw.js is accepted as JavaScript.
+        const extension = normalizedPath.split('.').pop().toLowerCase();
+        const gameMimeTypes = {
+          html: 'text/html; charset=utf-8',
+          htm: 'text/html; charset=utf-8',
+          js: 'application/javascript; charset=utf-8',
+          mjs: 'application/javascript; charset=utf-8',
+          css: 'text/css; charset=utf-8',
+          json: 'application/json; charset=utf-8',
+          wasm: 'application/wasm',
+          svg: 'image/svg+xml',
+          png: 'image/png',
+          jpg: 'image/jpeg',
+          jpeg: 'image/jpeg',
+          webp: 'image/webp',
+          gif: 'image/gif',
+          ico: 'image/x-icon',
+          woff: 'font/woff',
+          woff2: 'font/woff2',
+          mp3: 'audio/mpeg',
+          ogg: 'audio/ogg',
+          mp4: 'video/mp4',
+          webm: 'video/webm',
+          xml: 'application/xml; charset=utf-8',
+          txt: 'text/plain; charset=utf-8'
+        };
+        headers.set(
+          'Content-Type',
+          gameMimeTypes[extension] || upstream.headers.get('content-type') || 'application/octet-stream'
+        );
+        if (normalizedPath.endsWith('/sw.js') || normalizedPath === 'sw.js') {
+          headers.set('Service-Worker-Allowed', '/' + gameFolder + '/');
+        }
         headers.set('X-Content-Type-Options', 'nosniff');
         headers.set('Cross-Origin-Resource-Policy', 'same-origin');
         if (gameConfig.isolate) {
