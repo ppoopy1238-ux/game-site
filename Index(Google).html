@@ -1114,9 +1114,15 @@ var $ = window.$ || function(selector){ return document.querySelector(selector);
         if (index >= gameFiles.length) return;
         if (!isCurrentLoad(generation)) return;
         const file = gameFiles[index];
-        const response = await fetch(rawBase + encodePath(file.path), {
+        // Version each raw file request by its Git blob SHA. This prevents
+        // Chrome or an intermediary CDN from reusing an older game HTML/asset
+        // after the Slyr Games repository has been updated.
+        const versionedFileUrl = rawBase + encodePath(file.path) +
+          (file.sha ? "?v=" + encodeURIComponent(file.sha) : "?t=" + Date.now());
+        const response = await fetch(versionedFileUrl, {
           signal: gameFetchController.signal,
-          credentials: "omit"
+          credentials: "omit",
+          cache: "no-store"
         });
         if (!response.ok) throw new Error("Could not download " + file.path + " (HTTP " + response.status + ").");
         const bytes = await response.arrayBuffer();
