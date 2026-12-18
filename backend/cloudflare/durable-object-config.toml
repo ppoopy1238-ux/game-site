@@ -1,0 +1,10 @@
+# Add these sections to the existing Wrangler configuration for Sublevel.
+# This is a configuration fragment, NOT a complete standalone config.
+
+[[durable_objects.bindings]]
+name = "CHAT_ROOM"
+class_name = "SublevelChatRoom"
+
+[exports.SublevelChatRoom]
+type = "durable-object"
+storage = "sqlite"
